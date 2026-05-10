@@ -3,810 +3,536 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surya Pranav Varma | Resume Portfolio</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Surya Pranav Varma – Portfolio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --secondary: #8b5cf6;
-            --dark: #1e293b;
-            --light: #f8fafc;
-            --gray: #64748b;
-            --accent: #06b6d4;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
+            --bg: #1e1e2f;
+            --window-bg: rgba(30, 30, 47, 0.85);
+            --title-bar: rgba(44, 44, 60, 0.95);
+            --text: #f0f0f0;
+            --accent: #0a84ff;
+            --close: #ff5f57;
+            --minimize: #ffbd2e;
+            --maximize: #28ca41;
+            --dock-bg: rgba(255, 255, 255, 0.15);
         }
-        
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #0f172a, #1e293b);
-            color: var(--light);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-        
-        /* Header Styles */
-        header {
-            padding: 2rem 0;
-            position: relative;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1950&q=80') center/cover no-repeat;
+            /* fallback gradient if image fails */
+            background-color: #2c3e50;
+            height: 100vh;
             overflow: hidden;
-        }
-        
-        .header-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
+            user-select: none;
             position: relative;
-            z-index: 2;
         }
-        
-        .profile-image {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            border: 5px solid var(--primary);
-            background: linear-gradient(45deg, var(--primary), var(--accent));
-            margin-bottom: 1.5rem;
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-        
-        .profile-image::before {
-            content: "";
-            position: absolute;
+
+        /* Top Menu Bar */
+        .menubar {
+            position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            background: url('assets/profile-bg.jpg') center/cover no-repeat;
-            opacity: 0.9;
+            right: 0;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            z-index: 2000;
+            font-size: 13px;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
-        .name {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 3.5rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(to right, var(--primary), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 2px 10px rgba(37, 99, 235, 0.3);
+        .menubar .apple {
+            font-size: 18px;
+            margin-right: 15px;
         }
-        
-        .title {
-            font-size: 1.5rem;
-            color: var(--accent);
-            margin-bottom: 1.5rem;
+        .menubar span {
+            margin-right: 20px;
+            cursor: default;
         }
-        
-        .contact-info {
+
+        /* Desktop (icons area) */
+        .desktop {
+            position: absolute;
+            top: 28px;
+            left: 0;
+            right: 0;
+            bottom: 80px; /* dock height */
+            padding: 40px 30px;
             display: flex;
             flex-wrap: wrap;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
+            align-content: flex-start;
+            gap: 30px;
+            z-index: 5;
         }
-        
-        .contact-item {
+
+        .desktop-icon {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 1.1rem;
+            width: 100px;
+            cursor: pointer;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+            transition: transform 0.1s;
         }
-        
-        .contact-item i {
-            color: var(--accent);
-            font-size: 1.3rem;
+        .desktop-icon:hover {
+            transform: scale(1.05);
         }
-        
-        .social-links {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 1rem;
-        }
-        
-        .social-link {
+        .desktop-icon .icon-image {
+            font-size: 48px;
+            width: 64px;
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--light);
-            font-size: 1.3rem;
-            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 6px;
+            border: 1px solid rgba(255,255,255,0.2);
         }
-        
-        .social-link:hover {
-            background: var(--primary);
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
-        }
-        
-        /* Section Styles */
-        section {
-            padding: 4rem 0;
-            position: relative;
-        }
-        
-        .section-header {
+        .desktop-icon .label {
+            font-size: 13px;
+            font-weight: 500;
             text-align: center;
-            margin-bottom: 3rem;
-            position: relative;
+            line-height: 1.2;
+            background: rgba(0,0,0,0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+            max-width: 100px;
+            word-break: break-word;
         }
-        
-        .section-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            display: inline-block;
-            position: relative;
-            padding-bottom: 1rem;
-        }
-        
-        .section-title::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
+
+        /* Dock */
+        .dock {
+            position: fixed;
+            bottom: 15px;
             left: 50%;
             transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(to right, var(--primary), var(--accent));
-            border-radius: 2px;
-        }
-        
-        .section-content {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 2.5rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            margin-bottom: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        /* Card Styles */
-        .card {
-            background: rgba(15, 23, 42, 0.7);
-            border-radius: 12px;
-            padding: 1.8rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
-        }
-        
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        
-        .card-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: var(--primary);
-        }
-        
-        .card-subtitle {
-            font-size: 1.1rem;
-            color: var(--accent);
-        }
-        
-        .card-date {
-            background: rgba(37, 99, 235, 0.2);
-            color: var(--primary);
-            padding: 0.3rem 0.8rem;
+            background: var(--dock-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
             border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 500;
+            padding: 10px 20px;
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.2);
         }
-        
-        .card-content {
-            margin-top: 1rem;
+        .dock-item {
+            font-size: 32px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
         }
-        
-        .card-content ul {
-            padding-left: 1.5rem;
+        .dock-item:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.15);
         }
-        
-        .card-content li {
-            margin-bottom: 0.7rem;
+
+        /* Windows */
+        .window {
+            position: absolute;
+            width: 650px;
+            max-width: 90vw;
+            background: var(--window-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 100;
+            min-height: 300px;
+            resize: both;
+        }
+        .window-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--title-bar);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            cursor: grab;
             position: relative;
         }
-        
-        .card-content li::before {
-            content: "▹";
-            position: absolute;
-            left: -1.5rem;
-            color: var(--accent);
+        .window-header:active {
+            cursor: grabbing;
         }
-        
-        /* Skills Grid */
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-        
-        .skill-category {
-            margin-bottom: 1.5rem;
-        }
-        
-        .skill-category h3 {
-            font-size: 1.3rem;
-            margin-bottom: 1rem;
-            color: var(--accent);
+        .window-buttons {
             display: flex;
-            align-items: center;
-            gap: 0.7rem;
+            gap: 8px;
+            margin-right: 12px;
         }
-        
-        .skill-category h3 i {
-            font-size: 1.4rem;
+        .window-btn {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: filter 0.1s;
         }
-        
-        .skill-items {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-        }
-        
-        .skill-item {
-            background: rgba(37, 99, 235, 0.15);
-            color: var(--primary);
-            padding: 0.5rem 1rem;
-            border-radius: 30px;
-            font-size: 0.95rem;
+        .window-btn.close { background: #ff5f57; }
+        .window-btn.minimize { background: #ffbd2e; }
+        .window-btn.maximize { background: #28ca41; }
+        .window-btn:hover { filter: brightness(0.8); }
+        .window-title {
+            font-size: 13px;
             font-weight: 500;
-            transition: all 0.3s ease;
+            color: #ddd;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        
-        .skill-item:hover {
-            background: var(--primary);
-            color: white;
-            transform: translateY(-2px);
+        .window-content {
+            padding: 20px;
+            color: var(--text);
+            overflow-y: auto;
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.6;
         }
-        
-        /* Research Section */
-        .research-card {
-            display: flex;
-            flex-direction: column;
+        .window-content h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--accent);
         }
-        
-        .research-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 1rem;
+        .window-content h3 {
+            font-size: 16px;
+            margin: 15px 0 5px;
+            color: #ccc;
+        }
+        .window-content .skill-badge {
+            display: inline-block;
+            background: rgba(10, 132, 255, 0.2);
+            color: #a8d4ff;
+            padding: 3px 12px;
+            border-radius: 20px;
+            margin: 4px;
+            font-size: 13px;
+        }
+        .window-content ul {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+        .window-content li {
+            margin-bottom: 6px;
+            position: relative;
+        }
+        .window-content li::before {
+            content: "▹";
+            color: var(--accent);
+            position: absolute;
+            left: -18px;
+        }
+        .window-content a {
             color: var(--accent);
             text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
         }
-        
-        .research-link:hover {
-            color: white;
-            gap: 0.7rem;
+        .window-content a:hover {
+            text-decoration: underline;
         }
-        
-        /* Extracurricular */
-        .activities-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
+
+        /* Hiding class */
+        .hidden-window {
+            display: none;
         }
-        
-        .activity-card {
-            background: rgba(15, 23, 42, 0.7);
-            border-radius: 12px;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-        }
-        
-        .activity-card:hover {
-            border-color: rgba(37, 99, 235, 0.5);
-            transform: translateY(-5px);
-        }
-        
-        .activity-icon {
-            font-size: 2.5rem;
-            color: var(--accent);
-            margin-bottom: 1rem;
-        }
-        
-        .activity-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--primary);
-        }
-        
-        .activity-description {
-            color: #cbd5e1;
-            line-height: 1.7;
-        }
-        
-        /* Additional Info */
-        .additional-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 1.5rem;
-        }
-        
-        .info-card {
-            background: rgba(15, 23, 42, 0.7);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-        }
-        
-        .info-card:hover {
-            border-color: rgba(139, 92, 246, 0.5);
-            transform: translateY(-5px);
-        }
-        
-        .info-icon {
-            font-size: 2.5rem;
-            color: var(--secondary);
-            margin-bottom: 1rem;
-        }
-        
-        .info-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin-bottom: 0.7rem;
-            color: var(--accent);
-        }
-        
-        .info-content {
-            color: #cbd5e1;
-            font-size: 1.1rem;
-        }
-        
-        /* Animations */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .animate {
-            animation: fadeIn 0.8s ease-out forwards;
-        }
-        
-        .delay-1 { animation-delay: 0.1s; }
-        .delay-2 { animation-delay: 0.2s; }
-        .delay-3 { animation-delay: 0.3s; }
-        .delay-4 { animation-delay: 0.4s; }
-        .delay-5 { animation-delay: 0.5s; }
-        
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 2rem 0;
-            color: #94a3b8;
-            font-size: 1rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            margin-top: 2rem;
-        }
-        
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .name {
-                font-size: 2.5rem;
-            }
-            
-            .title {
-                font-size: 1.2rem;
-            }
-            
-            .contact-info {
-                flex-direction: column;
-                gap: 0.8rem;
-            }
-            
-            .section-title {
-                font-size: 2rem;
-            }
-            
-            .section-content {
-                padding: 1.5rem;
-            }
-            
-            .card {
-                padding: 1.5rem;
+
+        /* responsive */
+        @media (max-width: 700px) {
+            .window {
+                width: 95vw;
+                left: 2.5vw !important;
+                top: 40px !important;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Header Section -->
-    <header>
-        <div class="container">
-            <div class="header-content">
-                <div class="profile-image"></div>
-                <h1 class="name">Surya Pranav Varma</h1>
-                <div class="title">Master's in Open Data Practice | Full-Stack Developer</div>
-                
-                <div class="contact-info">
-                    <div class="contact-item">
-                        <i class="fas fa-phone"></i>
-                        <span>+353 89 4627216</span>
-                    </div>
-                    <div class="contact-item">
-                        <i class="fas fa-envelope"></i>
-                        <span>dsuryapranavvarma@gmail.com</span>
-                    </div>
-                    <div class="contact-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span>Dublin, Ireland</span>
-                    </div>
-                </div>
-                
-                <div class="social-links">
-                    <a href="https://github.com/Surya192003" class="social-link" target="_blank">
-                        <i class="fab fa-github"></i>
-                    </a>
-                    <a href="https://www.linkedin.com/in/surya-pranav-9586a71b5" class="social-link" target="_blank">
-                        <i class="fab fa-linkedin-in"></i>
-                    </a>
-                    <a href="https://www.researchgate.net/publication/" class="social-link" target="_blank">
-                        <i class="fab fa-researchgate"></i>
-                    </a>
-                    <a href="mailto:dsuryapranavvarma@gmail.com" class="social-link">
-                        <i class="fas fa-envelope"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </header>
+    <!-- Top menubar -->
+    <div class="menubar">
+        <span class="apple"><i class="fab fa-apple"></i></span>
+        <span><strong>Finder</strong></span>
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+        <span>Go</span>
+        <span>Window</span>
+        <span>Help</span>
+    </div>
 
-    <!-- Objective Section -->
-    <section id="objective">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Career Objective</h2>
-            </div>
-            <div class="section-content animate">
-                <div class="card">
-                    <div class="card-content">
-                        <p>Master's student in Open Data Practice with strong technical skills in full-stack development and cloud technologies. Seeking opportunities to leverage expertise in Angular, Node.js, AWS, and research capabilities in computer vision solutions.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <!-- Desktop icons -->
+    <div class="desktop" id="desktop">
+        <!-- Icons created by JS -->
+    </div>
 
-    <!-- Education Section -->
-    <section id="education">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Education</h2>
-            </div>
-            <div class="section-content">
-                <div class="card animate delay-1">
-                    <div class="card-header">
-                        <div>
-                            <h3 class="card-title">National College of Ireland</h3>
-                            <div class="card-subtitle">MSc Open Data Practice</div>
-                        </div>
-                        <div class="card-date">Present</div>
-                    </div>
-                    <div class="card-content">
-                        <p>Dublin, Ireland</p>
-                    </div>
-                </div>
-                
-                <div class="card animate delay-2">
-                    <div class="card-header">
-                        <div>
-                            <h3 class="card-title">KL University</h3>
-                            <div class="card-subtitle">B.Tech Computer Science & Engineering (Honors)</div>
-                        </div>
-                        <div class="card-date">2020 - 2024</div>
-                    </div>
-                    <div class="card-content">
-                        <p>Vijayawada, India</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Certifications Section -->
-    <section id="certifications">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Certifications</h2>
-            </div>
-            <div class="section-content">
-                <div class="card animate delay-1">
-                    <div class="card-content">
-                        <ul>
-                            <li><strong>AWS Certified Cloud Practitioner</strong> (AWS CP)</li>
-                            <li><strong>Red Hat Certified Specialist in OpenShift Application Development</strong> (EX-183)</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Skills Section -->
-    <section id="skills">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Technical Skills</h2>
-            </div>
-            <div class="section-content">
-                <div class="skills-grid">
-                    <div class="skill-category animate delay-1">
-                        <h3><i class="fas fa-code"></i> Programming</h3>
-                        <div class="skill-items">
-                            <div class="skill-item">C</div>
-                            <div class="skill-item">C++</div>
-                            <div class="skill-item">Java</div>
-                            <div class="skill-item">Python</div>
-                            <div class="skill-item">MySQL</div>
-                            <div class="skill-item">JavaScript/TypeScript</div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-category animate delay-2">
-                        <h3><i class="fas fa-laptop-code"></i> Web Technologies</h3>
-                        <div class="skill-items">
-                            <div class="skill-item">Angular</div>
-                            <div class="skill-item">Node.js</div>
-                            <div class="skill-item">REST APIs</div>
-                            <div class="skill-item">Web Scraping</div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-category animate delay-3">
-                        <h3><i class="fas fa-cloud"></i> Cloud & DevOps</h3>
-                        <div class="skill-items">
-                            <div class="skill-item">AWS (S3, EC2)</div>
-                            <div class="skill-item">Docker</div>
-                            <div class="skill-item">Payment Gateway Integration</div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-category animate delay-1">
-                        <h3><i class="fas fa-brain"></i> Data Science</h3>
-                        <div class="skill-items">
-                            <div class="skill-item">CNN</div>
-                            <div class="skill-item">Computer Vision</div>
-                            <div class="skill-item">Data Processing</div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-category animate delay-2">
-                        <h3><i class="fas fa-users"></i> Soft Skills</h3>
-                        <div class="skill-items">
-                            <div class="skill-item">Leadership</div>
-                            <div class="skill-item">Event Management</div>
-                            <div class="skill-item">Strategic Planning</div>
-                            <div class="skill-item">Team Collaboration</div>
-                        </div>
-                    </div>
-                    
-                    <div class="skill-category animate delay-3">
-                        <h3><i class="fas fa-language"></i> Languages</h3>
-                        <div class="skill-items">
-                            <div class="skill-item">English (Professional)</div>
-                            <div class="skill-item">Telugu (Native)</div>
-                            <div class="skill-item">Hindi (Fluent)</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Experience Section -->
-    <section id="experience">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Professional Experience</h2>
-            </div>
-            <div class="section-content">
-                <div class="card animate delay-1">
-                    <div class="card-header">
-                        <div>
-                            <h3 class="card-title">Sharkify.AI</h3>
-                            <div class="card-subtitle">Software Development Intern</div>
-                        </div>
-                        <div class="card-date">Jul 2024 - Nov 2024</div>
-                    </div>
-                    <div class="card-content">
-                        <ul>
-                            <li>Engineered PayU payment gateway integration handling transaction security and error logging</li>
-                            <li>Developed full-stack web application using Angular frontend with Node.js backend services</li>
-                            <li>Implemented automated testing for payment workflows reducing failures by 30%</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Research Section -->
-    <section id="research">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Research</h2>
-            </div>
-            <div class="section-content">
-                <div class="card animate delay-1">
-                    <div class="card-header">
-                        <h3 class="card-title">Face Recognition using CNN and Amazon S3</h3>
-                    </div>
-                    <div class="card-content">
-                        <ul>
-                            <li>Designed scalable facial recognition system using Convolutional Neural Networks</li>
-                            <li>Integrated AWS S3 for secure storage achieving 99.2% retrieval efficiency</li>
-                        </ul>
-                        <a href="https://www.researchgate.net/publication/" class="research-link" target="_blank">
-                            <span>View on ResearchGate</span>
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Extracurricular Section -->
-    <section id="extracurricular">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Extracurricular Activities</h2>
-            </div>
-            <div class="section-content">
-                <div class="activities-grid">
-                    <div class="activity-card animate delay-1">
-                        <div class="activity-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <h3 class="activity-title">Director, KLU-CSE Extension Activities</h3>
-                        <p class="activity-description">Managed 15+ technical/cultural events (Samyak, Flem Flare) with 500+ participants</p>
-                    </div>
-                    
-                    <div class="activity-card animate delay-2">
-                        <div class="activity-icon">
-                            <i class="fas fa-chalkboard-teacher"></i>
-                        </div>
-                        <h3 class="activity-title">Training Lead, FUSION Club</h3>
-                        <p class="activity-description">Conducted skill development workshops for 200+ students</p>
-                    </div>
-                    
-                    <div class="activity-card animate delay-3">
-                        <div class="activity-icon">
-                            <i class="fas fa-music"></i>
-                        </div>
-                        <h3 class="activity-title">Core Member, Dance Club</h3>
-                        <p class="activity-description">Performed in 10+ intercollegiate competitions</p>
-                    </div>
-                    
-                    <div class="activity-card animate delay-4">
-                        <div class="activity-icon">
-                            <i class="fas fa-dice-d20"></i>
-                        </div>
-                        <h3 class="activity-title">DBDS</h3>
-                        <p class="activity-description">Instructor in DBDS as my Habbit and participated in dance events conducted by them in Ireland</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Additional Information -->
-    <section id="additional">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Additional Information</h2>
-            </div>
-            <div class="section-content">
-                <div class="additional-grid">
-                    <div class="info-card animate delay-1">
-                        <div class="info-icon">
-                            <i class="fas fa-heart"></i>
-                        </div>
-                        <h3 class="info-title">Interests</h3>
-                        <div class="info-content">
-                            Dancing (Contemporary)<br>
-                            Roller Skating<br>
-                            Competitive Badminton
-                        </div>
-                    </div>
-                    
-                    <div class="info-card animate delay-2">
-                        <div class="info-icon">
-                            <i class="fas fa-user"></i>
-                        </div>
-                        <h3 class="info-title">Personal Details</h3>
-                        <div class="info-content">
-                            DOB: 19 January 2003<br>
-                            Nationality: Indian<br>
-                            Gender: Male
-                        </div>
-                    </div>
-                    
-                    <div class="info-card animate delay-3">
-                        <div class="info-icon">
-                            <i class="fas fa-passport"></i>
-                        </div>
-                        <h3 class="info-title">Work Authorization</h3>
-                        <div class="info-content">
-                            Eligible for Irish Stamp 2 
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <p>© 2024 Surya Pranav Varma | Resume Portfolio</p>
-            <p>Designed with ❤️ and Angular-inspired animations</p>
-        </div>
-    </footer>
+    <!-- Dock -->
+    <div class="dock" id="dock">
+        <!-- dock items created by JS -->
+    </div>
 
     <script>
-        // Animation on scroll
-        document.addEventListener('DOMContentLoaded', function() {
-            const animatedElements = document.querySelectorAll('.animate');
-            
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = 1;
-                        entry.target.style.transform = 'translateY(0)';
-                    }
-                });
-            }, {
-                threshold: 0.1
+        // ----- Content for each window (from final resume) -----
+        const windowContents = {
+            about: `
+                <h2>D. Surya Pranav Varma</h2>
+                <p><i class="fas fa-map-marker-alt"></i> Dublin, Ireland &nbsp;|&nbsp; <i class="fas fa-phone"></i> +353 89 4627216</p>
+                <p><i class="fas fa-envelope"></i> dsuryapranavvarma@gmail.com</p>
+                <p><i class="fab fa-github"></i> <a href="https://github.com/Surya192003" target="_blank">github.com/Surya192003</a></p>
+                <p><i class="fas fa-globe"></i> <a href="https://portfolio-7a8i.onrender.com" target="_blank">Portfolio</a></p>
+                <br>
+                <h3>Professional Summary</h3>
+                <p>Systems-minded IT professional pursuing an MSc in Open Data Practice, with hands-on experience in platform administration, web technologies, and cloud infrastructure. Skilled in managing CRM (Salesforce), Google Workspace, WordPress, and Moodle environments, with a strong focus on security, compliance, and user support. Adept at scripting, automation, and delivering training to cross-functional teams.</p>
+            `,
+            education: `
+                <h2>Education</h2>
+                <h3>National College of Ireland</h3>
+                <p>MSc Open Data Practice &nbsp;|&nbsp; Jan 2025 – Present</p>
+                <p><em>Modules:</em> Data Analytics, Data Governance, Data Modelling, Ethics & Fairness, Open Data Workflows, Programming & Algorithms, Statistics, Research Practicum</p>
+                <h3>KL University, India</h3>
+                <p>B.Tech Computer Science & Engineering (Honours) &nbsp;|&nbsp; 2020 – 2024</p>
+                <br>
+                <h2>Certifications</h2>
+                <ul>
+                    <li>Red Hat Certified Specialist – OpenShift Application Development</li>
+                    <li>AWS Certified Cloud Practitioner</li>
+                </ul>
+            `,
+            skills: `
+                <h2>Technical Skills</h2>
+                <h3>Systems & Infrastructure</h3>
+                <p>Linux (RHEL), Windows, Hardware Setup, Networking, Google Workspace Admin, Moodle Deployment, WordPress Management</p>
+                <h3>Web & Development</h3>
+                <p>Angular, Node.js, HTML5, CSS3, JavaScript, jQuery, TypeScript, REST APIs</p>
+                <h3>Cloud & DevOps</h3>
+                <p>AWS (EC2, S3, Lambda, API Gateway), Docker, Git, CI/CD (GitHub Actions), Serverless Architecture</p>
+                <h3>Data & Analytics</h3>
+                <p>Python, PostgreSQL, Data Pipelines, Data Governance</p>
+                <h3>Soft Skills</h3>
+                <p>Technical Training, Vendor Management, Stakeholder Communication, Agile/Scrum</p>
+            `,
+            experience: `
+                <h2>Professional Experience</h2>
+                <h3>Software Development Intern | Sharkify.AI</h3>
+                <p><em>Jul 2024 – Nov 2024</em></p>
+                <ul>
+                    <li>Administered and integrated PayU payment gateway, ensuring secure transaction logging, validation, and error recovery.</li>
+                    <li>Built and maintained Angular frontends and Node.js backend services, optimising database queries for 25% faster performance.</li>
+                    <li>Implemented automated testing suites for critical payment workflows, reducing production failures by 30%.</li>
+                    <li>Participated in cross-functional team sprints, contributing to system stability and documentation.</li>
+                </ul>
+                <h3>Freelance Angular Developer | Self-Employed</h3>
+                <p><em>Jan 2023 – Present</em></p>
+                <ul>
+                    <li>Designed and developed responsive single-page applications using Angular, TypeScript, and Bootstrap for diverse clients.</li>
+                    <li>Configured hosting environments, SSL certificates, and DNS, ensuring secure and reliable deployments.</li>
+                    <li>Collaborated with stakeholders to gather requirements, deliver training, and provide post-launch support.</li>
+                </ul>
+            `,
+            projects: `
+                <h2>Projects</h2>
+                <h3>Dance Management System – Full-Stack Web App</h3>
+                <p><a href="https://github.com/Surya192003/DBDS_Backend" target="_blank">Backend</a> | <a href="https://github.com/Surya192003/DBDS_Frontend" target="_blank">Frontend</a></p>
+                <ul>
+                    <li>Role-based platform (Admin, Instructor, Student) using Angular 15+, Node.js/Express, and PostgreSQL.</li>
+                    <li>Admin: user management, attendance/payment analytics, instructor shift logs.</li>
+                    <li>Instructor: idempotent bulk attendance, timezone-aware shift tracking.</li>
+                    <li>Student: class enrolment, payment status; implemented triggers/views for data consistency.</li>
+                </ul>
+                <h3>Ireland Open Data Dashboard – Serverless NLP Analytics Platform</h3>
+                <p><a href="https://github.com/Surya192003/urban-analytics-dashboard" target="_blank">GitHub</a></p>
+                <ul>
+                    <li>Architected a serverless analytics platform using AWS Lambda, API Gateway, and S3.</li>
+                    <li>Built an NLP interface for natural language queries on Irish open datasets.</li>
+                    <li>Designed a GDPR-compliant REST API with secure access controls.</li>
+                </ul>
+            `,
+            activities: `
+                <h2>Leadership & Additional Experience</h2>
+                <h3>Dance Instructor (DBDS)</h3>
+                <p>Teach 10–20 students weekly; design choreography and lesson plans; manage attendance and schedules.</p>
+                <h3>Childcare Coordinator, Little Harvered (Ireland)</h3>
+                <p>Supervised 8–12 children; analysed behaviours and group dynamics; resolved conflicts and parent communication.</p>
+                <h3>Director, CSE Extension Activities</h3>
+                <p>Led a team of 12 to organise 15+ technical/cultural events with 500+ total participants; managed budgets, logistics, and vendor coordination.</p>
+                <h3>Training Lead, FUSION Club</h3>
+                <p>Designed and delivered technical workshops (Python, Git, web basics) to 200+ students; mentored juniors.</p>
+            `
+        };
+
+        // Icon definitions
+        const icons = [
+            { id: 'about', title: 'About Me', emoji: '👤' },
+            { id: 'education', title: 'Education & Certs', emoji: '🎓' },
+            { id: 'skills', title: 'Skills', emoji: '⚙️' },
+            { id: 'experience', title: 'Experience', emoji: '💼' },
+            { id: 'projects', title: 'Projects', emoji: '🗂️' },
+            { id: 'activities', title: 'Activities', emoji: '🏆' }
+        ];
+
+        // ----- Window management -----
+        const openWindows = {};   // id -> window DOM element
+        let zIndexCounter = 100;
+
+        function bringToFront(win) {
+            win.style.zIndex = ++zIndexCounter;
+        }
+
+        function createWindow(id, title, contentHTML) {
+            const win = document.createElement('div');
+            win.className = 'window';
+            win.id = `window-${id}`;
+            // random initial position
+            const left = 80 + Math.random() * 200;
+            const top = 60 + Math.random() * 150;
+            win.style.left = left + 'px';
+            win.style.top = top + 'px';
+
+            win.innerHTML = `
+                <div class="window-header" id="header-${id}">
+                    <div class="window-buttons">
+                        <div class="window-btn close" data-action="close"></div>
+                        <div class="window-btn minimize" data-action="minimize"></div>
+                        <div class="window-btn maximize" data-action="maximize"></div>
+                    </div>
+                    <div class="window-title">${title}</div>
+                </div>
+                <div class="window-content">${contentHTML}</div>
+            `;
+
+            document.body.appendChild(win);
+            bringToFront(win);
+
+            // button actions
+            const closeBtn = win.querySelector('.close');
+            const minimizeBtn = win.querySelector('.minimize');
+            const maximizeBtn = win.querySelector('.maximize');
+
+            closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                win.remove();
+                delete openWindows[id];
             });
-            
-            animatedElements.forEach(element => {
-                element.style.opacity = 0;
-                element.style.transform = 'translateY(20px)';
-                element.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
-                observer.observe(element);
+
+            minimizeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                win.classList.toggle('hidden-window');
             });
+
+            maximizeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (win.style.width === '100vw') {
+                    win.style.width = '650px';
+                    win.style.height = 'auto';
+                    win.style.top = '60px';
+                    win.style.left = '80px';
+                } else {
+                    win.style.width = '100vw';
+                    win.style.height = '100vh';
+                    win.style.top = '0';
+                    win.style.left = '0';
+                }
+            });
+
+            // Bring to front on mousedown anywhere in window
+            win.addEventListener('mousedown', () => {
+                bringToFront(win);
+            });
+
+            // Dragging functionality
+            const header = win.querySelector('.window-header');
+            let isDragging = false, offsetX, offsetY;
+
+            header.addEventListener('mousedown', (e) => {
+                if (e.target.classList.contains('window-btn')) return; // don't drag when clicking buttons
+                isDragging = true;
+                const rect = win.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                win.style.cursor = 'grabbing';
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const x = e.clientX - offsetX;
+                const y = e.clientY - offsetY;
+                win.style.left = x + 'px';
+                win.style.top = y + 'px';
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    win.style.cursor = '';
+                }
+            });
+
+            // Prevent text selection while dragging
+            header.addEventListener('selectstart', (e) => e.preventDefault());
+
+            return win;
+        }
+
+        function openWindow(id) {
+            if (openWindows[id]) {
+                const win = openWindows[id];
+                win.classList.remove('hidden-window');
+                bringToFront(win);
+                return;
+            }
+            const icon = icons.find(i => i.id === id);
+            if (!icon || !windowContents[id]) return;
+            const win = createWindow(id, icon.title, windowContents[id]);
+            openWindows[id] = win;
+        }
+
+        // ----- Create desktop icons and dock items -----
+        const desktop = document.getElementById('desktop');
+        const dock = document.getElementById('dock');
+
+        icons.forEach(icon => {
+            // Desktop icon
+            const div = document.createElement('div');
+            div.className = 'desktop-icon';
+            div.innerHTML = `
+                <div class="icon-image">${icon.emoji}</div>
+                <div class="label">${icon.title}</div>
+            `;
+            div.addEventListener('dblclick', () => openWindow(icon.id));
+            desktop.appendChild(div);
+
+            // Dock item
+            const dockItem = document.createElement('div');
+            dockItem.className = 'dock-item';
+            dockItem.innerHTML = icon.emoji;
+            dockItem.title = icon.title;
+            dockItem.addEventListener('click', () => openWindow(icon.id));
+            dock.appendChild(dockItem);
+        });
+
+        // Optional: open About Me window by default on load
+        window.addEventListener('load', () => {
+            setTimeout(() => openWindow('about'), 400);
         });
     </script>
 </body>
