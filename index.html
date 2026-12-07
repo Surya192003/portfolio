@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,17 +11,25 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('spv-theme'); } catch (e) {}
+      var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', saved || system || 'dark');
+    })();
+  </script>
+
+  <script>
     tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
       theme: {
         extend: {
           colors: {
-            obsidian: '#080912',
-            surface: '#0E101E',
-            panel: '#131629',
             mist: '#D3D3FF',
             lavender: '#CEB5FF',
             ice: '#8EC1DE',
             periwinkle: '#808AFF',
+            obsidian: '#070813',
           },
           fontFamily: {
             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
@@ -34,233 +42,330 @@
   </script>
 
   <style>
-    :root {
-      --mist: #D3D3FF;
-      --lavender: #CEB5FF;
-      --ice: #8EC1DE;
-      --periwinkle: #808AFF;
-      --bg-primary: #080912;
-      --bg-surface: #0E101E;
-      --border-hairline: rgba(211, 211, 255, 0.14);
-      --border-strong: rgba(128, 138, 255, 0.38);
-      --wheel-diameter: 380px;
+    :root,
+    [data-theme="dark"] {
+      --c-mist: #D3D3FF;
+      --c-lavender: #CEB5FF;
+      --c-ice: #8EC1DE;
+      --c-periwinkle: #808AFF;
+
+      --bg-base: #070813;
+      --bg-elevated: #0D1022;
+      --bg-card: rgba(16, 20, 42, 0.88);
+      --bg-card-hover: rgba(23, 28, 58, 0.95);
+      --ink-primary: #F2F2FF;
+      --ink-secondary: #C5C5F0;
+      --ink-muted: #8E94BE;
+
+      --border-mist: rgba(211, 211, 255, 0.24);
+      --border-lavender: rgba(206, 181, 255, 0.36);
+      --border-ice: rgba(142, 193, 222, 0.36);
+      --border-periwinkle: rgba(128, 138, 255, 0.48);
+
+      --lux-glow: 0 22px 54px -18px rgba(128, 138, 255, 0.34), 0 0 0 1px rgba(206, 181, 255, 0.14);
+      --wheel-r: 104px;
+      --wheel-d: 208px;
+      --arc-r: 76px;
+
+      color-scheme: dark;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    [data-theme="light"] {
+      --c-mist: #D3D3FF;
+      --c-lavender: #CEB5FF;
+      --c-ice: #8EC1DE;
+      --c-periwinkle: #808AFF;
+
+      --bg-base: #F5F5FF;
+      --bg-elevated: #FFFFFF;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-hover: #FFFFFF;
+      --ink-primary: #14162E;
+      --ink-secondary: #3A3F6E;
+      --ink-muted: #646A99;
+
+      --border-mist: rgba(128, 138, 255, 0.32);
+      --border-lavender: rgba(206, 181, 255, 0.65);
+      --border-ice: rgba(142, 193, 222, 0.65);
+      --border-periwinkle: rgba(128, 138, 255, 0.62);
+
+      --lux-glow: 0 20px 46px -16px rgba(128, 138, 255, 0.25), 0 0 0 1px rgba(211, 211, 255, 0.6);
+      --wheel-r: 104px;
+      --wheel-d: 208px;
+      --arc-r: 76px;
+
+      color-scheme: light;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     html, body {
-      background-color: var(--bg-primary);
-      color: var(--mist);
+      background-color: var(--bg-base);
+      color: var(--ink-primary);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.45s ease, color 0.45s ease;
     }
 
-    /* Subtle architectural drafting grid & coordinate ticks */
-    .architectural-canvas {
+    /* ================= MULTI-LAYER PARALLAX BACKDROP ================= */
+    .lux-backdrop {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background-image:
-        radial-gradient(circle at 18% 15%, rgba(128, 138, 255, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 82% 72%, rgba(142, 193, 222, 0.06) 0%, transparent 45%),
-        linear-gradient(to right, rgba(211, 211, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(211, 211, 255, 0.035) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
+      overflow: hidden;
     }
 
-    .architectural-canvas::after {
-      content: "";
+    .parallax-layer {
       position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 45% 50%, transparent 35%, #080912 95%);
+      inset: -8%;
+      will-change: transform;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Content container padded to never collide with right-edge semi-circular wheel */
-    .editorial-main {
-      position: relative;
-      z-index: 10;
-      padding-right: clamp(145px, 16vw, 235px);
-      padding-left: clamp(24px, 6vw, 96px);
+    .parallax-aurora {
+      background:
+        radial-gradient(circle at 14% 18%, rgba(128, 138, 255, 0.24) 0%, transparent 44%),
+        radial-gradient(circle at 82% 24%, rgba(206, 181, 255, 0.20) 0%, transparent 42%),
+        radial-gradient(circle at 68% 82%, rgba(142, 193, 222, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 26% 78%, rgba(211, 211, 255, 0.16) 0%, transparent 42%);
     }
+
+    [data-theme="light"] .parallax-aurora {
+      background:
+        radial-gradient(circle at 14% 18%, rgba(128, 138, 255, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(206, 181, 255, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 68% 82%, rgba(142, 193, 222, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 26% 78%, rgba(211, 211, 255, 0.45) 0%, transparent 45%);
+    }
+
+    .parallax-drafting {
+      background-image:
+        linear-gradient(to right, rgba(128, 138, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(142, 193, 222, 0.08) 1px, transparent 1px);
+      background-size: 76px 76px;
+      mask-image: radial-gradient(ellipse at 50% 50%, #000 38%, transparent 88%);
+    }
+
+    [data-theme="light"] .parallax-drafting {
+      background-image:
+        linear-gradient(to right, rgba(128, 138, 255, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(142, 193, 222, 0.10) 1px, transparent 1px);
+    }
+
+    .parallax-rings {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .parallax-rings::before {
+      content: "";
+      width: min(82vw, 860px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px dashed rgba(206, 181, 255, 0.22);
+      box-shadow:
+        inset 0 0 90px rgba(128, 138, 255, 0.08),
+        0 0 120px rgba(142, 193, 222, 0.07);
+    }
+
+    [data-theme="light"] .parallax-rings::before {
+      border-color: rgba(128, 138, 255, 0.28);
+      box-shadow:
+        inset 0 0 90px rgba(128, 138, 255, 0.10),
+        0 0 120px rgba(142, 193, 222, 0.10);
+    }
+
+    /* ================= STAGE SHELL ================= */
+html { scrollbar-gutter: stable; }
+html.is-transitioning,
+html.is-transitioning body { overflow: hidden !important; }
+
+.stage-shell {
+  position: relative;
+  z-index: 10;
+  padding-right: calc(var(--wheel-r) + 92px);
+  padding-left: clamp(22px, 5.5vw, 88px);
+  will-change: transform, filter;
+  transition: filter 0.38s ease;
+}
+
+/* Blur the page layers only; the wheel is a sibling and is never touched */
+.lux-backdrop, body > header { transition: filter 0.38s ease; }
+body.is-blurred .lux-backdrop,
+body.is-blurred .stage-shell,
+body.is-blurred > header { filter: blur(16px) brightness(0.9); }
+
+/* Pop-in */
+@keyframes contentPop {
+  0%   { opacity: 0; transform: scale(0.72) translateY(46px); filter: blur(12px); }
+  55%  { opacity: 1; transform: scale(1.05) translateY(-6px); filter: blur(0); }
+  78%  { transform: scale(0.992) translateY(1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+.pop-hidden {
+  opacity: 0 !important;
+  transform: scale(0.72) translateY(46px) !important;
+  transition: none !important;
+}
+.is-popping {
+  animation: contentPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--pop-delay, 0ms);
+}
 
     .editorial-section {
       min-height: 100vh;
-      padding-top: clamp(76px, 10vh, 116px);
-      padding-bottom: clamp(76px, 10vh, 116px);
+      padding-top: clamp(82px, 10vh, 118px);
+      padding-bottom: clamp(82px, 10vh, 118px);
       display: flex;
       flex-direction: column;
       justify-content: center;
-      border-bottom: 1px solid rgba(211, 211, 255, 0.07);
+      border-bottom: 1px solid var(--border-mist);
       position: relative;
     }
+    .editorial-section:last-of-type { border-bottom: none; }
+    .section-inner { max-width: 1120px; width: 100%; }
 
-    .editorial-section:last-of-type {
-      border-bottom: none;
+    /* ================= LUX CARDS ================= */
+    .lux-card {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(211, 211, 255, 0.08) 0%,
+        var(--bg-card) 26%,
+        rgba(128, 138, 255, 0.06) 100%
+      );
+      border: 1px solid var(--border-mist);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px -18px rgba(8, 9, 18, 0.55);
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.38s ease;
     }
 
-    .section-inner {
-      max-width: 1120px;
-      width: 100%;
+    [data-theme="light"] .lux-card {
+      background: linear-gradient(
+        145deg,
+        rgba(211, 211, 255, 0.36) 0%,
+        #FFFFFF 34%,
+        rgba(142, 193, 222, 0.12) 100%
+      );
     }
 
-    /* Hairline architectural card */
-    .arch-card {
-      background: linear-gradient(165deg, rgba(19, 22, 41, 0.88) 0%, rgba(14, 16, 30, 0.96) 100%);
-      border: 1px solid var(--border-hairline);
-      border-radius: 16px;
-      transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    .lux-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-periwinkle);
+      box-shadow: var(--lux-glow);
+      background: var(--bg-card-hover);
     }
 
-    .arch-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 18px 44px -16px rgba(128, 138, 255, 0.18);
-    }
-
-    /* Typography accents */
     .serif-accent {
       font-family: 'Instrument Serif', Georgia, serif;
       font-style: italic;
       font-weight: 400;
     }
 
-    .palette-text {
-      background: linear-gradient(115deg, #D3D3FF 0%, #CEB5FF 42%, #8EC1DE 78%, #808AFF 100%);
+    .four-color-gradient-text {
+      background: linear-gradient(110deg, #D3D3FF 0%, #CEB5FF 36%, #8EC1DE 70%, #808AFF 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
-    /* =====================================================================
-       SIGNATURE RIGHT-SIDE SEMI-CIRCULAR ROTARY NAVIGATION WHEEL
-       ===================================================================== */
-    .rotary-dock {
+    [data-theme="light"] .four-color-gradient-text {
+      background: linear-gradient(110deg, #5561D6 0%, #895CE6 38%, #2E82B5 72%, #6873F5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .btn-lux-primary {
+      background: linear-gradient(125deg, #808AFF 0%, #CEB5FF 52%, #8EC1DE 100%);
+      color: #080914;
+      border: 1px solid rgba(211, 211, 255, 0.75);
+      box-shadow: 0 12px 28px -8px rgba(128, 138, 255, 0.55);
+    }
+    .btn-lux-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -8px rgba(206, 181, 255, 0.65);
+    }
+
+    /* ================= EXACT SEMI-CIRCULAR RIGHT-EDGE WHEEL ================= */
+    .semi-wheel-anchor {
       position: fixed;
       right: 0;
       top: 50%;
       transform: translateY(-50%);
       z-index: 60;
-      width: calc(var(--wheel-diameter) / 2 + 125px);
-      height: calc(var(--wheel-diameter) + 40px);
-      pointer-events: none;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
       user-select: none;
-    }
-
-    /* Telemetry readout floating beside the 9 o'clock focal notch */
-    .rotary-telemetry {
-      position: absolute;
-      right: calc(var(--wheel-diameter) / 2 + 28px);
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-      pointer-events: auto;
-      text-align: right;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .telemetry-index {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      color: var(--ice);
-    }
-
-    .telemetry-label {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--mist);
-      white-space: nowrap;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(14, 16, 30, 0.92);
-      border: 1px solid rgba(128, 138, 255, 0.35);
-      box-shadow: 0 8px 24px rgba(8, 9, 18, 0.7);
-    }
-
-    .telemetry-hint {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      letter-spacing: 0.1em;
-      color: rgba(211, 211, 255, 0.45);
-    }
-
-    /* Focal pointer indicator at 9 o'clock apex */
-    .rotary-apex-pointer {
-      position: absolute;
-      right: calc(var(--wheel-diameter) / 2 - 6px);
-      top: 50%;
-      transform: translateY(-50%);
-      width: 18px;
-      height: 18px;
-      z-index: 15;
       pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .rotary-apex-pointer::before {
-      content: "";
-      width: 0;
-      height: 0;
-      border-top: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-left: 9px solid var(--lavender);
-      filter: drop-shadow(0 0 8px rgba(206, 181, 255, 0.8));
-    }
-
-    /* The circular wheel housing shifted 50% right so ONLY the left semi-circle is visible */
-    .rotary-wheel-housing {
-      position: relative;
-      width: var(--wheel-diameter);
-      height: var(--wheel-diameter);
-      transform: translateX(50%);
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 50%, #161A33 0%, #0C0E1B 68%, #080912 100%);
-      border: 1.5px solid rgba(128, 138, 255, 0.35);
-      box-shadow:
-        -18px 0 55px rgba(8, 9, 18, 0.85),
-        inset 0 0 36px rgba(128, 138, 255, 0.14),
-        0 0 0 8px rgba(211, 211, 255, 0.025);
+    .semi-wheel-readout {
+      margin-right: 14px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(128, 138, 255, 0.18), rgba(14, 16, 34, 0.92));
+      border: 1px solid var(--border-lavender);
+      backdrop-filter: blur(12px);
+      text-align: right;
       pointer-events: auto;
-      cursor: grab;
+      box-shadow: var(--lux-glow);
+    }
+
+    [data-theme="light"] .semi-wheel-readout {
+      background: linear-gradient(135deg, rgba(211, 211, 255, 0.85), rgba(255, 255, 255, 0.95));
+    }
+
+    .semi-wheel-clip {
+      position: relative;
+      width: var(--wheel-r);
+      height: var(--wheel-d);
+      overflow: hidden;
+      pointer-events: auto;
       touch-action: none;
+      cursor: grab;
+      border-top-left-radius: var(--wheel-r);
+      border-bottom-left-radius: var(--wheel-r);
+      box-shadow: -14px 0 38px -10px rgba(128, 138, 255, 0.35);
+    }
+    .semi-wheel-clip:active { cursor: grabbing; }
+
+    .semi-wheel-circle {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--wheel-d);
+      height: var(--wheel-d);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 28% 50%,
+        rgba(206, 181, 255, 0.22) 0%,
+        rgba(128, 138, 255, 0.14) 38%,
+        var(--bg-elevated) 78%
+      );
+      border: 1.5px solid var(--border-periwinkle);
     }
 
-    .rotary-wheel-housing:active {
-      cursor: grabbing;
-    }
-
-    /* Rotating inner mechanical dial plate */
-    .rotary-rotor {
+    .semi-wheel-rotor {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      will-change: transform;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, filter;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+    .semi-wheel-rotor.is-dragging {
+      transition: filter 0.12s ease;
     }
 
-    .rotary-rotor.is-dragging {
-      transition: none;
-    }
-
-    /* Engraved SVG dial ticks & concentric rings */
-    .rotary-dial-svg {
+    .semi-wheel-svg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -268,193 +373,140 @@
       pointer-events: none;
     }
 
-    /* Individual navigational detent node along the rim */
-    .rotary-node {
+    .semi-wheel-notch {
+      position: absolute;
+      left: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 8px solid #CEB5FF;
+      z-index: 20;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(206, 181, 255, 0.85));
+    }
+
+    .semi-wheel-node {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 44px;
-      height: 44px;
-      margin-left: -22px;
-      margin-top: -22px;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
       border-radius: 50%;
-      background: #101326;
-      border: 1px solid rgba(211, 211, 255, 0.22);
-      color: rgba(211, 211, 255, 0.72);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-ice);
+      color: var(--ink-secondary);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 12;
-      transition:
-        background-color 0.3s ease,
-        border-color 0.3s ease,
-        color 0.3s ease,
-        box-shadow 0.3s ease;
+      z-index: 15;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .rotary-node-inner {
+    .semi-wheel-node-upright {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       line-height: 1;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .rotary-rotor.is-dragging .rotary-node-inner {
+    .semi-wheel-rotor.is-dragging .semi-wheel-node-upright {
       transition: none;
     }
 
-    .rotary-node:hover {
-      border-color: var(--ice);
-      color: #ffffff;
-      background: #1A1F3D;
-      box-shadow: 0 0 18px rgba(142, 193, 222, 0.35);
+    .semi-wheel-node:hover {
+      border-color: #8EC1DE;
+      color: #8EC1DE;
+      box-shadow: 0 0 14px rgba(142, 193, 222, 0.45);
     }
 
-    .rotary-node.active {
+    .semi-wheel-node.active {
       background: linear-gradient(135deg, #808AFF 0%, #CEB5FF 100%);
       border-color: #D3D3FF;
-      color: #080912;
-      box-shadow:
-        0 0 24px rgba(128, 138, 255, 0.65),
-        0 0 0 4px rgba(206, 181, 255, 0.18);
+      color: #080914;
+      box-shadow: 0 0 18px rgba(128, 138, 255, 0.75), 0 0 0 3px rgba(211, 211, 255, 0.35);
     }
 
-    .rotary-node-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 8px;
-      font-weight: 700;
-      margin-top: 2px;
-      opacity: 0.85;
-    }
-
-    /* Inner hub cap (visible half on right edge) */
-    .rotary-hub-cap {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 112px;
-      height: 112px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 50%, #1C2140 0%, #0B0D19 85%);
-      border: 1px solid rgba(142, 193, 222, 0.3);
-      box-shadow: inset 0 0 18px rgba(128, 138, 255, 0.2);
-      pointer-events: none;
-    }
-
-    /* =====================================================================
-       MOBILE COMPACT SEMI-CIRCULAR ROTARY DOCK (<= 860px)
-       Bottom-center semi-circular dial (top half visible, bottom half off-screen)
-       ===================================================================== */
     @media (max-width: 860px) {
       :root {
-        --wheel-diameter: 280px;
+        --wheel-r: 76px;
+        --wheel-d: 152px;
+        --arc-r: 55px;
       }
 
-      .editorial-main {
-        padding-left: 20px;
-        padding-right: 20px;
-        padding-bottom: 175px;
+      .stage-shell {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-bottom: 132px;
+        transform-origin: 50% 65%;
       }
 
-      .rotary-dock {
+      .semi-wheel-anchor {
         right: auto;
         left: 50%;
         top: auto;
         bottom: 0;
         transform: translateX(-50%);
-        width: calc(var(--wheel-diameter) + 40px);
-        height: calc(var(--wheel-diameter) / 2 + 64px);
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: center;
+        flex-direction: column-reverse;
       }
 
-      .rotary-wheel-housing {
-        transform: translateY(50%);
-        box-shadow:
-          0 -16px 44px rgba(8, 9, 18, 0.9),
-          inset 0 0 30px rgba(128, 138, 255, 0.16);
-      }
-
-      .rotary-telemetry {
-        right: auto;
-        left: 50%;
-        top: 0;
-        transform: translateX(-50%);
-        align-items: center;
+      .semi-wheel-readout {
+        margin-right: 0;
+        margin-bottom: 8px;
+        padding: 5px 10px;
         text-align: center;
       }
 
-      .telemetry-hint {
-        display: none;
+      .semi-wheel-clip {
+        width: var(--wheel-d);
+        height: var(--wheel-r);
+        border-radius: 0;
+        border-top-left-radius: var(--wheel-r);
+        border-top-right-radius: var(--wheel-r);
+        box-shadow: 0 -10px 30px -8px rgba(128, 138, 255, 0.35);
       }
 
-      .rotary-apex-pointer {
-        right: auto;
+      .semi-wheel-notch {
         left: 50%;
-        top: auto;
-        bottom: calc(var(--wheel-diameter) / 2 - 6px);
+        top: 2px;
         transform: translateX(-50%);
-      }
-
-      .rotary-apex-pointer::before {
         border-left: 6px solid transparent;
         border-right: 6px solid transparent;
-        border-top: 9px solid var(--lavender);
+        border-top: 8px solid #CEB5FF;
         border-bottom: none;
       }
 
-      .rotary-node {
-        width: 38px;
-        height: 38px;
-        margin-left: -19px;
-        margin-top: -19px;
+      .semi-wheel-node {
+        width: 28px;
+        height: 28px;
+        margin-left: -14px;
+        margin-top: -14px;
       }
     }
 
-    /* Scroll reveal transitions */
     .reveal-item {
       opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .reveal-item.is-visible { opacity: 1; transform: translateY(0); }
 
-    .reveal-item.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Subtle pulse for interactive schematic nodes */
     @keyframes pulseNode {
-      0%, 100% { opacity: 0.45; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.16); }
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.18); }
     }
-
     .schematic-pulse {
       transform-box: fill-box;
       transform-origin: center;
-      animation: pulseNode 3.2s ease-in-out infinite;
-    }
-
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #080912;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(128, 138, 255, 0.3);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(206, 181, 255, 0.55);
+      animation: pulseNode 3s ease-in-out infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -462,1368 +514,1375 @@
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
-      .reveal-item {
-        opacity: 1;
-        transform: none;
-      }
+      .reveal-item { opacity: 1; transform: none; }
+      .stage-shell { transform: none !important; filter: none !important; }
+      .semi-wheel-rotor { filter: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- Architectural Background Grid -->
-  <div class="architectural-canvas" aria-hidden="true"></div>
 
-  <!-- Top Minimal Architectural Header Bar -->
-  <header class="fixed top-0 left-0 right-0 z-40 pointer-events-none px-6 md:px-12 py-4 flex items-center justify-between">
-    <a href="#home" class="pointer-events-auto inline-flex items-center gap-3 group">
-      <span class="w-8 h-8 rounded-lg border border-mist/25 bg-surface/90 flex items-center justify-center font-mono text-xs font-semibold text-periwinkle group-hover:border-periwinkle transition-colors">
-        SV
-      </span>
-      <span class="hidden sm:inline font-mono text-xs tracking-[0.2em] uppercase text-mist/70 group-hover:text-mist transition-colors">
-        D. Surya Pranav Varma
-      </span>
+<!-- ================= MULTI-LAYER PARALLAX ================= -->
+<div class="lux-backdrop" aria-hidden="true">
+  <div class="parallax-layer parallax-aurora" data-parallax-speed="0.06"></div>
+  <div class="parallax-layer parallax-drafting" data-parallax-speed="0.14"></div>
+  <div class="parallax-layer parallax-rings" data-parallax-speed="0.22"></div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header class="fixed top-0 left-0 right-0 z-40 px-5 md:px-12 py-3.5 flex items-center justify-between backdrop-blur-md border-b"
+        style="background: color-mix(in srgb, var(--bg-base) 78%, transparent); border-color: var(--border-mist);">
+  <a href="#home" class="inline-flex items-center gap-3 group">
+    <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-periwinkle via-lavender to-ice text-obsidian font-mono text-xs font-extrabold flex items-center justify-center shadow-[0_0_16px_rgba(128,138,255,0.45)]">
+      SV
+    </span>
+    <span class="hidden sm:inline font-mono text-xs tracking-[0.2em] uppercase group-hover:text-lavender transition-colors"
+          style="color: var(--ink-secondary);">
+      D. Surya Pranav Varma
+    </span>
+  </a>
+
+  <div class="flex items-center gap-2.5 sm:gap-3">
+    <span class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-mono text-[10.5px]"
+          style="background: rgba(128,138,255,0.14); border: 1px solid var(--border-periwinkle); color: #8EC1DE;">
+      <span class="w-1.5 h-1.5 rounded-full bg-lavender animate-pulse"></span>
+      INTEL FOUNDRY · CANDIDATE
+    </span>
+
+    <button type="button" id="themeToggleBtn" aria-label="Toggle Light and Dark Theme"
+            class="px-3 py-1.5 rounded-full font-mono text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer"
+            style="background: rgba(206,181,255,0.15); border: 1px solid var(--border-lavender); color: #CEB5FF;">
+      <i class="fas fa-moon text-xs" id="themeIcon"></i>
+      <span id="themeLabel">THEME</span>
+    </button>
+
+    <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+       class="w-9 h-9 rounded-full flex items-center justify-center transition-all"
+       style="background: rgba(142,193,222,0.14); border: 1px solid var(--border-ice); color: #8EC1DE;">
+      <i class="fab fa-github text-sm"></i>
     </a>
+  </div>
+</header>
 
-    <div class="pointer-events-auto flex items-center gap-3">
-      <span class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface/90 border border-mist/15 font-mono text-[11px] text-ice">
-        <span class="w-1.5 h-1.5 rounded-full bg-periwinkle animate-pulse"></span>
-        INTEL FOUNDRY · INTERNSHIP CANDIDATE
-      </span>
-      <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile"
-         class="w-9 h-9 rounded-full bg-surface/90 border border-mist/15 flex items-center justify-center text-mist/80 hover:text-lavender hover:border-lavender/50 transition-all">
-        <i class="fab fa-github text-sm"></i>
-      </a>
-    </div>
-  </header>
+<!-- ================= SEMI-CIRCULAR WHEEL ================= -->
+<aside class="semi-wheel-anchor" id="semiWheelAnchor" aria-label="Section Navigation">
+  <div class="semi-wheel-readout" id="semiWheelReadout">
+    <div class="font-mono text-[10px] tracking-[0.18em]" id="wheelIndex" style="color: #8EC1DE;">01 / 07</div>
+    <div class="text-xs font-extrabold uppercase tracking-wider" id="wheelLabel" style="color: #CEB5FF;">Home</div>
+    <div class="hidden sm:block font-mono text-[9px] mt-0.5" style="color: var(--ink-muted);">SPIN · SCROLL · CLICK</div>
+  </div>
 
-  <!-- =====================================================================
-       SIGNATURE RIGHT-SIDE SEMI-CIRCULAR ROTARY NAVIGATION WHEEL
-       ===================================================================== -->
-  <aside class="rotary-dock" id="rotaryDock" aria-label="Section Rotary Navigation">
-    <!-- Floating Telemetry Readout beside active apex -->
-    <div class="rotary-telemetry" id="rotaryTelemetry">
-      <span class="telemetry-index" id="telemetryIndex">01 / 07</span>
-      <div class="telemetry-label" id="telemetryLabel">Home</div>
-      <span class="telemetry-hint">DRAG OR SCROLL DIAL</span>
-    </div>
-
-    <!-- Focal Pointer at 9 o'clock (desktop) / 12 o'clock (mobile) -->
-    <div class="rotary-apex-pointer" aria-hidden="true"></div>
-
-    <!-- Semi-Circular Wheel Housing (50% off-viewport right) -->
-    <div class="rotary-wheel-housing" id="rotaryWheelHousing" role="navigation" aria-label="Primary Portfolio Sections">
-      <div class="rotary-rotor" id="rotaryRotor">
-        <!-- Engraved Precision Dial SVG -->
-        <svg class="rotary-dial-svg" viewBox="0 0 380 380" aria-hidden="true">
-          <defs>
-            <linearGradient id="dialRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#D3D3FF" stop-opacity="0.45" />
-              <stop offset="50%" stop-color="#808AFF" stop-opacity="0.25" />
-              <stop offset="100%" stop-color="#8EC1DE" stop-opacity="0.45" />
-            </linearGradient>
-          </defs>
-          <!-- Outer & inner architectural tracks -->
-          <circle cx="190" cy="190" r="176" fill="none" stroke="url(#dialRingGrad)" stroke-width="1" stroke-dasharray="3 5" />
-          <circle cx="190" cy="190" r="144" fill="none" stroke="rgba(211,211,255,0.12)" stroke-width="1" />
-          <circle cx="190" cy="190" r="96" fill="none" stroke="rgba(142,193,222,0.16)" stroke-width="1" stroke-dasharray="2 6" />
-          <!-- Crosshair degree lines -->
-          <g stroke="rgba(211,211,255,0.12)" stroke-width="1" id="dialTicksGroup"></g>
+  <div class="semi-wheel-clip" id="semiWheelClip" role="navigation" aria-label="Portfolio Sections">
+    <div class="semi-wheel-notch" aria-hidden="true"></div>
+    <div class="semi-wheel-circle">
+      <div class="semi-wheel-rotor" id="semiWheelRotor">
+        <svg class="semi-wheel-svg" viewBox="0 0 208 208" aria-hidden="true">
+          <circle cx="104" cy="104" r="98" fill="none" stroke="rgba(211,211,255,0.25)" stroke-width="1" stroke-dasharray="3 4" />
+          <circle cx="104" cy="104" r="76" fill="none" stroke="rgba(128,138,255,0.45)" stroke-width="1.2" />
+          <circle cx="104" cy="104" r="42" fill="none" stroke="rgba(142,193,222,0.42)" stroke-width="1" stroke-dasharray="2 4" />
+          <g id="semiWheelTicks"></g>
         </svg>
-
-        <!-- Interactive Section Nodes injected via JS -->
-        <div id="rotaryNodesContainer"></div>
-      </div>
-
-      <!-- Center Hub Cap -->
-      <div class="rotary-hub-cap" aria-hidden="true"></div>
-    </div>
-  </aside>
-
-  <!-- =====================================================================
-       MAIN EDITORIAL CONTENT
-       ===================================================================== -->
-  <main class="editorial-main">
-
-    <!-- ===================================================================
-         01. HOME / HERO SECTION
-         =================================================================== -->
-    <section id="home" class="editorial-section" data-section="home" data-index="01" data-label="Home" data-icon="fa-compass">
-      <div class="section-inner">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          <!-- Left Editorial Column -->
-          <div class="lg:col-span-7 reveal-item">
-            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-periwinkle/35 bg-surface/80 mb-7">
-              <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-lavender">01 // Portfolio · 2025</span>
-              <span class="text-mist/30">•</span>
-              <span class="font-mono text-[11px] text-ice">Dublin, IE</span>
-            </div>
-
-            <h1 class="text-5xl sm:text-6xl xl:text-[76px] font-extrabold tracking-tight leading-[0.96] text-mist mb-6">
-              D. Surya<br />
-              <span class="palette-text">Pranav Varma</span>
-            </h1>
-
-            <div class="flex flex-wrap items-center gap-3 mb-6">
-              <span class="text-lg sm:text-xl font-semibold text-ice">Software Engineer</span>
-              <span class="text-mist/30">/</span>
-              <span class="serif-accent text-2xl sm:text-3xl text-lavender">AI &amp; Full-Stack Architecture</span>
-            </div>
-
-            <p class="text-base sm:text-[17px] text-mist/75 leading-relaxed max-w-xl mb-8">
-              I engineer <strong class="text-mist font-semibold">LLM-powered applications</strong> and ship production full-stack software. Currently targeting <span class="text-ice font-medium">Intel Foundry’s Software Solutions Engineering Internship</span>—bridging clean systems engineering with applied generative AI.
-            </p>
-
-            <!-- Primary & Secondary CTAs -->
-            <div class="flex flex-wrap items-center gap-4 mb-10">
-              <a href="#projects" class="px-6 py-3.5 rounded-full font-semibold text-sm text-obsidian bg-gradient-to-r from-mist via-lavender to-ice hover:brightness-105 transition-all inline-flex items-center gap-2.5 shadow-[0_10px_30px_-8px_rgba(128,138,255,0.55)]">
-                <span>Explore Shipped Work</span>
-                <i class="fas fa-arrow-right text-xs"></i>
-              </a>
-              <a href="#contact" class="px-6 py-3.5 rounded-full font-semibold text-sm text-mist bg-surface border border-mist/20 hover:border-periwinkle hover:text-lavender transition-all inline-flex items-center gap-2.5">
-                <i class="fas fa-paper-plane text-xs text-periwinkle"></i>
-                <span>Get in Touch</span>
-              </a>
-            </div>
-
-            <!-- Tactile Metadata Badges -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl">
-              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
-                <i class="fas fa-location-dot text-periwinkle text-xs"></i>
-                <span class="text-xs text-mist/85 font-medium">Dublin, Ireland</span>
-              </div>
-              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
-                <i class="fas fa-car text-ice text-xs"></i>
-                <span class="text-xs text-mist/85 font-medium">Own car · Leixlip</span>
-              </div>
-              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
-                <i class="fas fa-graduation-cap text-lavender text-xs"></i>
-                <span class="text-xs text-mist/85 font-medium">MSc @ NCI</span>
-              </div>
-              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
-                <i class="fab fa-aws text-periwinkle text-sm"></i>
-                <span class="text-xs text-mist/85 font-medium">AWS Certified</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Interactive Architectural Schematic Illustration -->
-          <div class="lg:col-span-5 reveal-item" style="transition-delay: 120ms;">
-            <div class="arch-card p-5 sm:p-6 relative overflow-hidden" id="heroSchematicCard">
-              <div class="flex items-center justify-between border-b border-mist/10 pb-3.5 mb-4">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-periwinkle"></span>
-                  <span class="font-mono text-[11px] uppercase tracking-wider text-mist/80">SYS.ARCH // AI + FULL-STACK</span>
-                </div>
-                <span class="font-mono text-[10px] text-ice px-2 py-0.5 rounded bg-ice/10 border border-ice/25">INTERACTIVE</span>
-              </div>
-
-              <!-- Custom Interactive Pipeline Diagram -->
-              <svg viewBox="0 0 420 310" class="w-full h-auto select-none" id="heroPipelineSvg">
-                <defs>
-                  <linearGradient id="pipeFlow" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#808AFF" />
-                    <stop offset="50%" stop-color="#CEB5FF" />
-                    <stop offset="100%" stop-color="#8EC1DE" />
-                  </linearGradient>
-                </defs>
-
-                <!-- Connecting Architectural Lines -->
-                <path d="M 95 75 C 155 75, 155 155, 210 155" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" stroke-dasharray="4 4" />
-                <path d="M 95 235 C 155 235, 155 155, 210 155" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" stroke-dasharray="4 4" />
-                <path d="M 210 155 C 265 155, 265 75, 325 75" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" />
-                <path d="M 210 155 C 265 155, 265 235, 325 235" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" />
-
-                <!-- Node 1: Data & Docs -->
-                <g class="pipeline-node cursor-pointer" data-node="ingest" transform="translate(20, 42)">
-                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
-                  <circle cx="18" cy="20" r="4" fill="#8EC1DE" class="schematic-pulse" />
-                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">01. INGEST</text>
-                  <text x="14" y="44" fill="#8EC1DE" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">PDFs · SQL · Logs</text>
-                </g>
-
-                <!-- Node 2: Backend APIs -->
-                <g class="pipeline-node cursor-pointer" data-node="api" transform="translate(20, 202)">
-                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#808AFF" stroke-width="1.2" />
-                  <circle cx="18" cy="20" r="4" fill="#808AFF" class="schematic-pulse" />
-                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">02. SERVICES</text>
-                  <text x="14" y="44" fill="#CEB5FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">FastAPI · Node.js</text>
-                </g>
-
-                <!-- Center Hub: RAG & LLM Engine -->
-                <g class="pipeline-node cursor-pointer" data-node="rag" transform="translate(152, 114)">
-                  <rect width="116" height="82" rx="16" fill="#191D38" stroke="#CEB5FF" stroke-width="1.6" />
-                  <text x="58" y="31" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="10" font-weight="600">CORE ENGINE</text>
-                  <text x="58" y="51" text-anchor="middle" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">RAG + LLMs</text>
-                  <text x="58" y="67" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9">Python · Embeddings</text>
-                </g>
-
-                <!-- Node 3: Frontend UI -->
-                <g class="pipeline-node cursor-pointer" data-node="ui" transform="translate(280, 42)">
-                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#CEB5FF" stroke-width="1.2" />
-                  <circle cx="18" cy="20" r="4" fill="#CEB5FF" class="schematic-pulse" />
-                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">03. CLIENT UI</text>
-                  <text x="14" y="44" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">React · Angular</text>
-                </g>
-
-                <!-- Node 4: Cloud & Ops -->
-                <g class="pipeline-node cursor-pointer" data-node="ops" transform="translate(280, 202)">
-                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
-                  <circle cx="18" cy="20" r="4" fill="#8EC1DE" class="schematic-pulse" />
-                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">04. DEPLOY</text>
-                  <text x="14" y="44" fill="#8EC1DE" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">AWS · CI/CD · -30% Inc</text>
-                </g>
-              </svg>
-
-              <!-- Interactive Readout Footer inside Schematic -->
-              <div class="mt-3 pt-3 border-t border-mist/10 flex items-center justify-between gap-3">
-                <p id="schematicReadout" class="font-mono text-[11px] text-mist/80 leading-snug">
-                  Click any node above to inspect architecture telemetry.
-                </p>
-                <span class="font-mono text-[10px] text-periwinkle shrink-0">v2.5</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         02. ABOUT SECTION
-         =================================================================== -->
-    <section id="about" class="editorial-section" data-section="about" data-index="02" data-label="About" data-icon="fa-user-astronaut">
-      <div class="section-inner">
-        <div class="reveal-item mb-10">
-          <span class="font-mono text-xs tracking-[0.22em] uppercase text-periwinkle block mb-3">02 // Architectural Dossier</span>
-          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist leading-tight">
-            Engineer by <span class="serif-accent text-4xl sm:text-6xl text-lavender font-normal">trade</span>,<br />
-            builder by <span class="palette-text">instinct.</span>
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <!-- Bespoke Geometric Monogram & Constellation Artwork -->
-          <div class="lg:col-span-5 reveal-item">
-            <div class="arch-card p-6 relative overflow-hidden aspect-square max-w-[360px] mx-auto flex items-center justify-center">
-              <svg viewBox="0 0 320 320" class="w-full h-full">
-                <defs>
-                  <linearGradient id="monogramGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#D3D3FF" />
-                    <stop offset="45%" stop-color="#CEB5FF" />
-                    <stop offset="100%" stop-color="#8EC1DE" />
-                  </linearGradient>
-                </defs>
-                <!-- Architectural orbit rings -->
-                <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(211,211,255,0.14)" stroke-width="1" />
-                <circle cx="160" cy="160" r="102" fill="none" stroke="rgba(128,138,255,0.28)" stroke-width="1" stroke-dasharray="6 6" />
-                <polygon points="160,34 269,97 269,223 160,286 51,223 51,97" fill="rgba(128,138,255,0.04)" stroke="rgba(206,181,255,0.25)" stroke-width="1" />
-
-                <!-- Constellation nodes -->
-                <circle cx="160" cy="34" r="4.5" fill="#D3D3FF" />
-                <circle cx="269" cy="97" r="4.5" fill="#CEB5FF" />
-                <circle cx="269" cy="223" r="4.5" fill="#8EC1DE" />
-                <circle cx="160" cy="286" r="4.5" fill="#808AFF" />
-                <circle cx="51" cy="223" r="4.5" fill="#CEB5FF" />
-                <circle cx="51" cy="97" r="4.5" fill="#8EC1DE" />
-
-                <!-- Sculptural Monogram -->
-                <text x="160" y="168" text-anchor="middle" fill="url(#monogramGrad)" font-family="Plus Jakarta Sans" font-size="62" font-weight="800" letter-spacing="-3">SPV</text>
-                <text x="160" y="196" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="10" letter-spacing="3">DUBLIN · IRELAND</text>
-              </svg>
-            </div>
-          </div>
-
-          <!-- Narrative & Kinetic Metrics -->
-          <div class="lg:col-span-7 reveal-item" style="transition-delay: 100ms;">
-            <div class="space-y-5 text-mist/80 text-base sm:text-[17px] leading-relaxed mb-8">
-              <p>
-                I’m a software engineer who enjoys both halves of a product — the <strong class="text-mist font-semibold">code</strong> and the <strong class="text-lavender font-semibold">story</strong>. Fluent across the stack with <span class="text-ice font-medium">Python, Angular, React, Node.js, and FastAPI</span>, adding AI where it makes a measurable difference.
-              </p>
-              <p>
-                I’ve shipped a <strong class="text-mist font-semibold">RAG chatbot</strong> in Python, built AI-generated web apps for real clients, and delivered production work at <span class="text-periwinkle font-semibold">Sharkify.AI</span>. I learn fast, ask sharp architectural questions, and turn ambiguous problems into working prototypes.
-              </p>
-            </div>
-
-            <!-- Kinetic Metric Counters -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="arch-card p-5">
-                <div class="font-mono text-[11px] uppercase tracking-wider text-ice mb-2">Production</div>
-                <div class="text-3xl sm:text-4xl font-extrabold text-mist mb-1" data-count-target="2" data-count-suffix="+">2+</div>
-                <div class="text-xs text-mist/65">Shipped End-to-End Products</div>
-              </div>
-              <div class="arch-card p-5">
-                <div class="font-mono text-[11px] uppercase tracking-wider text-lavender mb-2">PostgreSQL</div>
-                <div class="text-3xl sm:text-4xl font-extrabold text-lavender mb-1" data-count-target="25" data-count-suffix="%">25%</div>
-                <div class="text-xs text-mist/65">Faster API Response Times</div>
-              </div>
-              <div class="arch-card p-5">
-                <div class="font-mono text-[11px] uppercase tracking-wider text-periwinkle mb-2">Reliability</div>
-                <div class="text-3xl sm:text-4xl font-extrabold text-ice mb-1" data-count-target="30" data-count-suffix="%">30%</div>
-                <div class="text-xs text-mist/65">Fewer Incidents via Automated Tests</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         03. SKILLS & CORE STRENGTHS SECTION
-         =================================================================== -->
-    <section id="skills" class="editorial-section" data-section="skills" data-index="03" data-label="Skills" data-icon="fa-layer-group">
-      <div class="section-inner">
-        <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <span class="font-mono text-xs tracking-[0.22em] uppercase text-ice block mb-3">03 // Technical Stack</span>
-            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
-              Tools I <span class="palette-text">build with</span>
-            </h2>
-          </div>
-          <p class="text-sm text-mist/65 max-w-sm">
-            Grouped by what I actually ship in production — zero padding, zero invented buzzwords.
-          </p>
-        </div>
-
-        <!-- Interactive Category Filter Bar -->
-        <div class="reveal-item flex flex-wrap gap-2 mb-7" id="skillFilters" role="tablist" aria-label="Filter Technical Skills">
-          <button type="button" data-filter="all" class="skill-filter-btn active px-4 py-2 rounded-full font-mono text-xs font-medium bg-periwinkle text-obsidian border border-mist transition-all">
-            All Domains (06)
-          </button>
-          <button type="button" data-filter="ai" class="skill-filter-btn px-4 py-2 rounded-full font-mono text-xs font-medium bg-surface text-mist/80 border border-mist/15 hover:border-lavender transition-all">
-            AI &amp; Languages
-          </button>
-          <button type="button" data-filter="fullstack" class="skill-filter-btn px-4 py-2 rounded-full font-mono text-xs font-medium bg-surface text-mist/80 border border-mist/15 hover:border-ice transition-all">
-            Full-Stack &amp; APIs
-          </button>
-          <button type="button" data-filter="cloud" class="skill-filter-btn px-4 py-2 rounded-full font-mono text-xs font-medium bg-surface text-mist/80 border border-mist/15 hover:border-periwinkle transition-all">
-            Data &amp; DevOps
-          </button>
-        </div>
-
-        <!-- Bento Tech Matrix -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12" id="skillsMatrix">
-          <!-- Languages -->
-          <div class="arch-card p-6 skill-domain-card" data-category="ai">
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-9 h-9 rounded-lg bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle">
-                <i class="fas fa-code text-sm"></i>
-              </span>
-              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">01 // Core</span>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-3">Languages</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-periwinkle/20 text-mist border border-periwinkle/50">Python ★</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">JavaScript</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">TypeScript</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">SQL</span>
-            </div>
-          </div>
-
-          <!-- AI & LLMs -->
-          <div class="arch-card p-6 skill-domain-card" data-category="ai">
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-9 h-9 rounded-lg bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender">
-                <i class="fas fa-brain text-sm"></i>
-              </span>
-              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">02 // Intelligence</span>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-3">AI &amp; LLMs</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-lavender/20 text-mist border border-lavender/50">Generative AI ★</span>
-              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-lavender/20 text-mist border border-lavender/50">RAG ★</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">LLM apps</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">AI content gen</span>
-            </div>
-          </div>
-
-          <!-- Backend & APIs -->
-          <div class="arch-card p-6 skill-domain-card" data-category="fullstack">
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-9 h-9 rounded-lg bg-ice/15 border border-ice/35 flex items-center justify-center text-ice">
-                <i class="fas fa-server text-sm"></i>
-              </span>
-              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">03 // Systems</span>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-3">Backend &amp; APIs</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Node.js</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">FastAPI</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">REST APIs</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">PostgreSQL</span>
-            </div>
-          </div>
-
-          <!-- Frontend -->
-          <div class="arch-card p-6 skill-domain-card" data-category="fullstack">
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-9 h-9 rounded-lg bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender">
-                <i class="fas fa-wand-magic-sparkles text-sm"></i>
-              </span>
-              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">04 // Interface</span>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-3">Frontend</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Angular</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">React</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">HTML/CSS</span>
-            </div>
-          </div>
-
-          <!-- Platforms & DevOps -->
-          <div class="arch-card p-6 skill-domain-card" data-category="cloud">
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-9 h-9 rounded-lg bg-ice/15 border border-ice/35 flex items-center justify-center text-ice">
-                <i class="fab fa-aws text-sm"></i>
-              </span>
-              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">05 // Infra</span>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-3">Platforms &amp; DevOps</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Windows</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Git</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">GitHub Actions</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">AWS</span>
-            </div>
-          </div>
-
-          <!-- Data & Web -->
-          <div class="arch-card p-6 skill-domain-card" data-category="cloud">
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-9 h-9 rounded-lg bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle">
-                <i class="fas fa-database text-sm"></i>
-              </span>
-              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">06 // Storage</span>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-3">Data &amp; Web</h3>
-            <div class="flex flex-wrap gap-2">
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">SQL</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">NoSQL</span>
-              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Full-stack web</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Core Strengths Radial Gauge Visualizer -->
-        <div class="reveal-item arch-card p-6 sm:p-8">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
-            <div>
-              <h3 class="text-base font-bold text-mist">Core Strengths Telemetry</h3>
-              <p class="font-mono text-[11px] text-mist/55">Self-assessed capability calibration</p>
-            </div>
-            <span class="font-mono text-[11px] text-lavender">SCALE // 01 — 10</span>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5" id="strengthGauges">
-            <!-- Gauges injected cleanly via JS for crisp SVG arc animation -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         04. PROJECTS SECTION (VISUAL-FIRST + INTERACTIVE PREVIEW DRAWER)
-         =================================================================== -->
-    <section id="projects" class="editorial-section" data-section="projects" data-index="04" data-label="Projects" data-icon="fa-cubes">
-      <div class="section-inner">
-        <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-          <div>
-            <span class="font-mono text-xs tracking-[0.22em] uppercase text-lavender block mb-3">04 // Selected Builds</span>
-            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
-              Things I’ve <span class="palette-text">shipped</span>
-            </h2>
-          </div>
-          <p class="text-sm text-mist/65 max-w-sm">
-            Real projects, real users — click any preview frame to inspect architecture &amp; workflow.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Project 1: RAG Chatbot -->
-          <article class="reveal-item arch-card overflow-hidden flex flex-col group">
-            <!-- Custom Architectural Visual Preview -->
-            <div class="relative h-48 bg-[#0B0D1B] border-b border-mist/12 p-4 overflow-hidden cursor-pointer" data-preview-project="rag">
-              <svg viewBox="0 0 320 150" class="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
-                <!-- Document chunking blocks -->
-                <rect x="14" y="20" width="76" height="30" rx="6" fill="#141830" stroke="#8EC1DE" stroke-width="1" />
-                <text x="52" y="39" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9">PDF / Email</text>
-
-                <rect x="14" y="60" width="76" height="30" rx="6" fill="#141830" stroke="#CEB5FF" stroke-width="1" />
-                <text x="52" y="79" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="9">Notes Chunk</text>
-
-                <rect x="14" y="100" width="76" height="30" rx="6" fill="#141830" stroke="#808AFF" stroke-width="1" />
-                <text x="52" y="119" text-anchor="middle" fill="#D3D3FF" font-family="JetBrains Mono" font-size="9">Feedback Loop</text>
-
-                <!-- Flow lines -->
-                <path d="M 90 35 L 136 75 M 90 75 L 136 75 M 90 115 L 136 75" stroke="#808AFF" stroke-width="1.2" stroke-dasharray="3 3" />
-
-                <!-- Vector Retriever -->
-                <rect x="136" y="45" width="74" height="60" rx="10" fill="#1B203D" stroke="#CEB5FF" stroke-width="1.4" />
-                <text x="173" y="71" text-anchor="middle" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="10" font-weight="700">Python RAG</text>
-                <text x="173" y="86" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="8">Top-K Context</text>
-
-                <!-- Answer Output -->
-                <path d="M 210 75 L 236 75" stroke="#8EC1DE" stroke-width="1.4" />
-                <rect x="236" y="36" width="72" height="78" rx="10" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
-                <line x1="246" y1="54" x2="296" y2="54" stroke="#D3D3FF" stroke-width="2" stroke-linecap="round" />
-                <line x1="246" y1="68" x2="288" y2="68" stroke="#CEB5FF" stroke-width="2" stroke-linecap="round" />
-                <line x1="246" y1="82" x2="294" y2="82" stroke="#8EC1DE" stroke-width="2" stroke-linecap="round" />
-                <text x="272" y="102" text-anchor="middle" fill="#808AFF" font-family="JetBrains Mono" font-size="8">Cited Reply</text>
-              </svg>
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-obsidian/85 border border-mist/20 font-mono text-[10px] text-ice">
-                <i class="fas fa-expand-alt mr-1"></i>Inspect
-              </span>
-            </div>
-
-            <div class="p-6 flex-1 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <h3 class="text-lg font-bold text-mist">RAG Chatbot</h3>
-                <span class="font-mono text-[11px] text-periwinkle">01</span>
-              </div>
-              <p class="text-sm text-mist/70 leading-relaxed flex-1 mb-5">
-                Retrieval-augmented chatbot in Python that reads documents (PDFs, emails, notes) and answers questions in natural language, with a simple feedback loop so answers improve over time.
-              </p>
-              <div class="flex flex-wrap gap-1.5 mb-5">
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-periwinkle/15 text-mist border border-periwinkle/30">Python</span>
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-lavender/15 text-lavender border border-lavender/30">RAG</span>
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-ice/15 text-ice border border-ice/30">LLMs</span>
-              </div>
-              <div class="pt-4 border-t border-mist/10 flex items-center justify-between">
-                <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-ice hover:text-mist transition-colors">
-                  <i class="fab fa-github text-sm"></i>
-                  <span>GitHub Repo</span>
-                </a>
-                <button type="button" data-preview-project="rag" class="text-xs font-mono text-lavender hover:text-mist transition-colors">
-                  Preview Spec →
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Project 2: NearbyHearts -->
-          <article class="reveal-item arch-card overflow-hidden flex flex-col group" style="transition-delay: 100ms;">
-            <div class="relative h-48 bg-[#0B0D1B] border-b border-mist/12 p-4 overflow-hidden cursor-pointer" data-preview-project="nearby">
-              <svg viewBox="0 0 320 150" class="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
-                <!-- Live Video Call Frame -->
-                <rect x="18" y="20" width="150" height="110" rx="12" fill="#131629" stroke="#8EC1DE" stroke-width="1.3" />
-                <circle cx="93" cy="66" r="22" fill="rgba(206,181,255,0.16)" stroke="#CEB5FF" stroke-width="1.2" />
-                <circle cx="93" cy="60" r="7" fill="#D3D3FF" />
-                <path d="M 79 81 C 83 72, 103 72, 107 81" fill="none" stroke="#D3D3FF" stroke-width="1.6" stroke-linecap="round" />
-                <rect x="30" y="104" width="54" height="14" rx="7" fill="#808AFF" />
-                <text x="57" y="114" text-anchor="middle" fill="#080912" font-family="JetBrains Mono" font-size="8" font-weight="700">SNAP LIVE</text>
-                <text x="128" y="114" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="8">WS SYNC</text>
-
-                <!-- Photobooth Strip Output -->
-                <rect x="196" y="14" width="104" height="122" rx="10" fill="#1A1E38" stroke="#CEB5FF" stroke-width="1.3" />
-                <rect x="208" y="24" width="80" height="28" rx="4" fill="#0E101E" stroke="#808AFF" stroke-width="0.9" />
-                <rect x="208" y="58" width="80" height="28" rx="4" fill="#0E101E" stroke="#CEB5FF" stroke-width="0.9" />
-                <rect x="208" y="92" width="80" height="28" rx="4" fill="#0E101E" stroke="#8EC1DE" stroke-width="0.9" />
-                <text x="248" y="131" text-anchor="middle" fill="#D3D3FF" font-family="JetBrains Mono" font-size="7.5">PHOTOBOOTH STRIP</text>
-              </svg>
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-obsidian/85 border border-mist/20 font-mono text-[10px] text-ice">
-                <i class="fas fa-expand-alt mr-1"></i>Inspect
-              </span>
-            </div>
-
-            <div class="p-6 flex-1 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <h3 class="text-lg font-bold text-mist">NearbyHearts</h3>
-                <span class="font-mono text-[11px] text-ice">02</span>
-              </div>
-              <p class="text-sm text-mist/70 leading-relaxed flex-1 mb-5">
-                Live web app recreating the classic photo-booth experience inside a video call — snapshots become a photobooth-style strip. Real-time layer built with a Node.js backend.
-              </p>
-              <div class="flex flex-wrap gap-1.5 mb-5">
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-ice/15 text-ice border border-ice/30">Node.js</span>
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-periwinkle/15 text-mist border border-periwinkle/30">Real-time</span>
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-lavender/15 text-lavender border border-lavender/30">Render</span>
-              </div>
-              <div class="pt-4 border-t border-mist/10 flex items-center justify-between">
-                <a href="https://nearbyhearts.onrender.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-ice hover:text-mist transition-colors">
-                  <i class="fas fa-arrow-up-right-from-square text-xs"></i>
-                  <span>Live Demo</span>
-                </a>
-                <button type="button" data-preview-project="nearby" class="text-xs font-mono text-lavender hover:text-mist transition-colors">
-                  Preview Spec →
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Project 3: AI-Generated Client Websites -->
-          <article class="reveal-item arch-card overflow-hidden flex flex-col group" style="transition-delay: 200ms;">
-            <div class="relative h-48 bg-[#0B0D1B] border-b border-mist/12 p-4 overflow-hidden cursor-pointer" data-preview-project="clientweb">
-              <svg viewBox="0 0 320 150" class="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
-                <!-- Prompt Bar -->
-                <rect x="20" y="16" width="280" height="28" rx="8" fill="#141830" stroke="#808AFF" stroke-width="1.2" />
-                <circle cx="35" cy="30" r="4" fill="#CEB5FF" />
-                <text x="48" y="34" fill="#D3D3FF" font-family="JetBrains Mono" font-size="9">LLM Prompt → Brand Copy + Layout Tokens</text>
-
-                <!-- Arrow down -->
-                <path d="M 160 44 L 160 60" stroke="#8EC1DE" stroke-width="1.4" />
-
-                <!-- Multi-window Generated Site Mockup -->
-                <rect x="28" y="60" width="124" height="74" rx="8" fill="#131629" stroke="#CEB5FF" stroke-width="1.2" />
-                <rect x="38" y="72" width="60" height="8" rx="4" fill="#CEB5FF" />
-                <rect x="38" y="86" width="102" height="6" rx="3" fill="rgba(211,211,255,0.3)" />
-                <rect x="38" y="98" width="44" height="22" rx="4" fill="rgba(128,138,255,0.25)" stroke="#808AFF" stroke-width="0.8" />
-                <rect x="88" y="98" width="52" height="22" rx="4" fill="rgba(142,193,222,0.2)" stroke="#8EC1DE" stroke-width="0.8" />
-
-                <!-- Deployment Card -->
-                <rect x="168" y="60" width="124" height="74" rx="8" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
-                <text x="230" y="85" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9" font-weight="600">PRODUCTION</text>
-                <text x="230" y="103" text-anchor="middle" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="700">End-to-End Ship</text>
-                <text x="230" y="119" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="8">Client Handover ✓</text>
-              </svg>
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-obsidian/85 border border-mist/20 font-mono text-[10px] text-ice">
-                <i class="fas fa-expand-alt mr-1"></i>Inspect
-              </span>
-            </div>
-
-            <div class="p-6 flex-1 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <h3 class="text-lg font-bold text-mist">AI-Generated Client Websites</h3>
-                <span class="font-mono text-[11px] text-lavender">03</span>
-              </div>
-              <p class="text-sm text-mist/70 leading-relaxed flex-1 mb-5">
-                Freelance work delivering AI-generated personalised web applications end-to-end for real clients — from LLM content generation and prototyping to deployment and post-launch support.
-              </p>
-              <div class="flex flex-wrap gap-1.5 mb-5">
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-lavender/15 text-lavender border border-lavender/30">AI content</span>
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-periwinkle/15 text-mist border border-periwinkle/30">Full-stack</span>
-                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-ice/15 text-ice border border-ice/30">Freelance</span>
-              </div>
-              <div class="pt-4 border-t border-mist/10 flex items-center justify-between">
-                <a href="https://portfolio-7a8i.onrender.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-ice hover:text-mist transition-colors">
-                  <i class="fas fa-arrow-up-right-from-square text-xs"></i>
-                  <span>Live Portfolio</span>
-                </a>
-                <button type="button" data-preview-project="clientweb" class="text-xs font-mono text-lavender hover:text-mist transition-colors">
-                  Preview Spec →
-                </button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         05. EXPERIENCE & EDUCATION SECTION
-         =================================================================== -->
-    <section id="experience" class="editorial-section" data-section="experience" data-index="05" data-label="Experience" data-icon="fa-briefcase">
-      <div class="section-inner">
-        <div class="reveal-item mb-10">
-          <span class="font-mono text-xs tracking-[0.22em] uppercase text-periwinkle block mb-3">05 // Career &amp; Academic Track</span>
-          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
-            The <span class="palette-text">journey</span> so far
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <!-- Experience Column -->
-          <div class="reveal-item">
-            <div class="flex items-center gap-2.5 mb-6">
-              <span class="w-8 h-8 rounded-lg bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle">
-                <i class="fas fa-briefcase text-xs"></i>
-              </span>
-              <h3 class="font-mono text-xs tracking-[0.2em] uppercase text-mist font-semibold">Experience</h3>
-            </div>
-
-            <div class="relative pl-7 space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gradient-to-b before:from-periwinkle before:via-lavender before:to-transparent">
-              <!-- Role 1 -->
-              <div class="arch-card p-6 relative">
-                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-periwinkle shadow-[0_0_12px_#808AFF]"></span>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <span class="font-mono text-[11px] uppercase tracking-wider text-ice">Jul 2024 – Nov 2024</span>
-                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-periwinkle/15 text-periwinkle border border-periwinkle/30">Production</span>
-                </div>
-                <h4 class="text-lg font-bold text-mist">Software Engineer</h4>
-                <div class="text-sm font-semibold text-lavender mb-4">Sharkify.AI · Ireland / Remote</div>
-                <ul class="space-y-2 text-sm text-mist/75">
-                  <li class="flex items-start gap-2.5">
-                    <span class="text-periwinkle mt-1 text-xs">▹</span>
-                    <span>Built production <strong class="text-mist font-medium">Angular</strong> frontends and <strong class="text-mist font-medium">Node.js</strong> services</span>
-                  </li>
-                  <li class="flex items-start gap-2.5">
-                    <span class="text-ice mt-1 text-xs">▹</span>
-                    <span>Optimised <strong class="text-mist font-medium">PostgreSQL</strong> queries for <span class="text-ice font-semibold">25% faster</span> API responses</span>
-                  </li>
-                  <li class="flex items-start gap-2.5">
-                    <span class="text-lavender mt-1 text-xs">▹</span>
-                    <span>Cut incidents by <span class="text-lavender font-semibold">30%</span> with automated tests</span>
-                  </li>
-                </ul>
-              </div>
-
-              <!-- Role 2 -->
-              <div class="arch-card p-6 relative">
-                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-ice shadow-[0_0_12px_#8EC1DE]"></span>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <span class="font-mono text-[11px] uppercase tracking-wider text-ice">Jan 2024 – Present</span>
-                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-ice/15 text-ice border border-ice/30">Active</span>
-                </div>
-                <h4 class="text-lg font-bold text-mist">Freelance Full-Stack Developer</h4>
-                <div class="text-sm font-semibold text-lavender mb-4">Self-Employed · Remote</div>
-                <ul class="space-y-2 text-sm text-mist/75">
-                  <li class="flex items-start gap-2.5">
-                    <span class="text-periwinkle mt-1 text-xs">▹</span>
-                    <span>Delivered AI-generated personalised web applications end-to-end</span>
-                  </li>
-                  <li class="flex items-start gap-2.5">
-                    <span class="text-ice mt-1 text-xs">▹</span>
-                    <span>LLM content generation, prototyping, deployment, and post-launch support</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <!-- Education Column -->
-          <div class="reveal-item" style="transition-delay: 120ms;">
-            <div class="flex items-center gap-2.5 mb-6">
-              <span class="w-8 h-8 rounded-lg bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender">
-                <i class="fas fa-graduation-cap text-xs"></i>
-              </span>
-              <h3 class="font-mono text-xs tracking-[0.2em] uppercase text-mist font-semibold">Education</h3>
-            </div>
-
-            <div class="relative pl-7 space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gradient-to-b before:from-lavender before:via-ice before:to-transparent">
-              <!-- Degree 1 -->
-              <div class="arch-card p-6 relative">
-                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-lavender shadow-[0_0_12px_#CEB5FF]"></span>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <span class="font-mono text-[11px] uppercase tracking-wider text-lavender">2025 – 2026</span>
-                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-lavender/15 text-lavender border border-lavender/30">Dublin, IE</span>
-                </div>
-                <h4 class="text-lg font-bold text-mist">MSc Open Data Practice</h4>
-                <div class="text-sm font-semibold text-ice mb-3">National College of Ireland · Dublin</div>
-                <p class="text-sm text-mist/75 leading-relaxed">
-                  Data Analytics, Data Governance, Data Modelling, Ethics &amp; Fairness, Programming &amp; Algorithms, Statistics. Self-studied Deep Learning.
-                </p>
-              </div>
-
-              <!-- Degree 2 -->
-              <div class="arch-card p-6 relative">
-                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-periwinkle shadow-[0_0_12px_#808AFF]"></span>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <span class="font-mono text-[11px] uppercase tracking-wider text-ice">2020 – 2024</span>
-                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-mist/10 text-mist border border-mist/20">Honours</span>
-                </div>
-                <h4 class="text-lg font-bold text-mist">B.Tech CSE (Honours)</h4>
-                <div class="text-sm font-semibold text-ice mb-3">KL University · India</div>
-                <p class="text-sm text-mist/75 leading-relaxed">
-                  Computer Science &amp; Engineering foundation across algorithms, software architecture, database management systems, and full-stack web engineering.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         06. CREDENTIALS, CERTIFICATIONS & HIGHLIGHTS
-         =================================================================== -->
-    <section id="credentials" class="editorial-section" data-section="credentials" data-index="06" data-label="Credentials" data-icon="fa-award">
-      <div class="section-inner">
-        <div class="reveal-item mb-10">
-          <span class="font-mono text-xs tracking-[0.22em] uppercase text-ice block mb-3">06 // Verification &amp; Impact</span>
-          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
-            Credentials &amp; <span class="palette-text">milestones</span>
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div class="reveal-item arch-card p-6">
-            <div class="w-10 h-10 rounded-xl bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle mb-4">
-              <i class="fab fa-aws text-lg"></i>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-1.5">AWS Certified</h3>
-            <p class="text-xs text-mist/65 leading-relaxed">
-              Validated cloud architecture, deployment workflows, and scalable infrastructure fundamentals.
-            </p>
-          </div>
-
-          <div class="reveal-item arch-card p-6" style="transition-delay: 80ms;">
-            <div class="w-10 h-10 rounded-xl bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender mb-4">
-              <i class="fas fa-bolt text-base"></i>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-1.5">25% API Latency Gain</h3>
-            <p class="text-xs text-mist/65 leading-relaxed">
-              Query-level PostgreSQL tuning and indexing delivering measurable production speedups at Sharkify.AI.
-            </p>
-          </div>
-
-          <div class="reveal-item arch-card p-6" style="transition-delay: 160ms;">
-            <div class="w-10 h-10 rounded-xl bg-ice/15 border border-ice/35 flex items-center justify-center text-ice mb-4">
-              <i class="fas fa-shield-halved text-base"></i>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-1.5">30% Fewer Incidents</h3>
-            <p class="text-xs text-mist/65 leading-relaxed">
-              Automated test coverage integrated into release pipelines to safeguard production reliability.
-            </p>
-          </div>
-
-          <div class="reveal-item arch-card p-6" style="transition-delay: 240ms;">
-            <div class="w-10 h-10 rounded-xl bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle mb-4">
-              <i class="fas fa-robot text-base"></i>
-            </div>
-            <h3 class="text-base font-bold text-mist mb-1.5">Applied RAG &amp; LLMs</h3>
-            <p class="text-xs text-mist/65 leading-relaxed">
-              End-to-end retrieval systems and AI-powered client web applications shipped to real users.
-            </p>
-          </div>
-        </div>
-
-        <!-- Logistics & Readiness Banner -->
-        <div class="reveal-item arch-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start sm:items-center gap-3.5">
-            <span class="w-9 h-9 rounded-full bg-ice/15 border border-ice/35 flex items-center justify-center text-ice shrink-0">
-              <i class="fas fa-car text-sm"></i>
-            </span>
-            <div>
-              <div class="text-sm font-bold text-mist">On-Site &amp; Hybrid Ready · Dublin &amp; Leixlip</div>
-              <div class="text-xs text-mist/65">Based in Dublin with own car — flexible daily commute to Intel Leixlip campus.</div>
-            </div>
-          </div>
-          <span class="font-mono text-[11px] px-3 py-1.5 rounded-full bg-periwinkle/15 text-periwinkle border border-periwinkle/30 self-start sm:self-center">
-            MSc @ NCI (2025–2026)
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         07. CONTACT SECTION
-         =================================================================== -->
-    <section id="contact" class="editorial-section" data-section="contact" data-index="07" data-label="Contact" data-icon="fa-paper-plane">
-      <div class="section-inner">
-        <div class="reveal-item arch-card p-8 sm:p-12 lg:p-14 relative overflow-hidden">
-          <div class="max-w-2xl">
-            <span class="font-mono text-xs tracking-[0.22em] uppercase text-lavender block mb-4">07 // Initiate Connection</span>
-            <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-mist leading-[1.02] mb-5">
-              Let’s build something <span class="serif-accent font-normal text-lavender">meaningful</span> <span class="palette-text">together.</span>
-            </h2>
-            <p class="text-base text-mist/75 leading-relaxed mb-8">
-              Open to Software Engineering opportunities and <strong class="text-mist font-semibold">Intel Foundry’s Software Solutions Engineering Internship</strong> in Dublin / Leixlip. Reach out directly or inspect my repositories.
-            </p>
-
-            <!-- Action Links -->
-            <div class="flex flex-wrap gap-3.5 mb-8">
-              <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer"
-                 class="px-5 py-3 rounded-full bg-gradient-to-r from-mist via-lavender to-ice text-obsidian font-semibold text-sm inline-flex items-center gap-2.5 hover:brightness-105 transition-all">
-                <i class="fab fa-github text-base"></i>
-                <span>github.com/Surya192003</span>
-              </a>
-
-              <a href="https://nearbyhearts.onrender.com/" target="_blank" rel="noopener noreferrer"
-                 class="px-5 py-3 rounded-full bg-surface border border-mist/20 text-mist hover:border-ice hover:text-ice font-semibold text-sm inline-flex items-center gap-2.5 transition-all">
-                <i class="fas fa-heart text-xs text-lavender"></i>
-                <span>NearbyHearts Live</span>
-              </a>
-
-              <a href="https://portfolio-7a8i.onrender.com" target="_blank" rel="noopener noreferrer"
-                 class="px-5 py-3 rounded-full bg-surface border border-mist/20 text-mist hover:border-periwinkle hover:text-periwinkle font-semibold text-sm inline-flex items-center gap-2.5 transition-all">
-                <i class="fas fa-globe text-xs text-ice"></i>
-                <span>Client Work Showcase</span>
-              </a>
-
-              <button type="button" id="copyStatusBtn"
-                      class="px-5 py-3 rounded-full bg-surface border border-lavender/35 text-lavender hover:bg-lavender/10 font-mono text-xs inline-flex items-center gap-2 transition-all">
-                <i class="fas fa-copy"></i>
-                <span id="copyStatusText">Copy Candidate Summary</span>
-              </button>
-            </div>
-
-            <div class="pt-6 border-t border-mist/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-mist/50">
-              <span>D. SURYA PRANAV VARMA · DUBLIN, IRELAND</span>
-              <span>USE THE RIGHT ROTARY DIAL OR ↑↓ KEYS TO NAVIGATE</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- =====================================================================
-       INTERACTIVE PROJECT ARCHITECTURE PREVIEW MODAL
-       ===================================================================== -->
-  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="arch-card max-w-xl w-full p-6 sm:p-8 relative shadow-2xl border-periwinkle/40">
-      <button type="button" id="closeModalBtn" aria-label="Close Preview"
-              class="absolute top-5 right-5 w-9 h-9 rounded-full bg-surface border border-mist/20 text-mist/80 hover:text-mist hover:border-lavender flex items-center justify-center transition-colors">
-        <i class="fas fa-times text-sm"></i>
-      </button>
-
-      <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-ice mb-2" id="modalBadge">ARCHITECTURE SPEC</div>
-      <h3 class="text-2xl font-extrabold text-mist mb-3" id="modalTitle">Project Title</h3>
-      <p class="text-sm text-mist/75 leading-relaxed mb-5" id="modalDesc"></p>
-
-      <div class="bg-obsidian/90 border border-mist/12 rounded-xl p-4 mb-5">
-        <div class="font-mono text-[10px] uppercase tracking-wider text-lavender mb-2">Pipeline &amp; Implementation Highlights</div>
-        <ul class="space-y-2 text-xs text-mist/85" id="modalBullets"></ul>
-      </div>
-
-      <div class="flex items-center justify-between gap-4">
-        <div class="flex flex-wrap gap-1.5" id="modalTags"></div>
-        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer"
-           class="px-5 py-2.5 rounded-full bg-periwinkle text-obsidian font-semibold text-xs inline-flex items-center gap-2 hover:bg-lavender transition-colors shrink-0">
-          <span id="modalLinkLabel">Open Link</span>
-          <i class="fas fa-arrow-up-right-from-square text-[11px]"></i>
-        </a>
+        <div id="semiWheelNodes"></div>
       </div>
     </div>
   </div>
+</aside>
 
-  <!-- =====================================================================
-       JAVASCRIPT: SEMI-CIRCULAR ROTARY WHEEL ENGINE + INTERACTIONS
-       ===================================================================== -->
-  <script>
-    (function () {
-      'use strict';
+<!-- ================= MAIN STAGE ================= -->
+<main class="stage-shell" id="portfolioStage">
 
-      /* -------------------------------------------------------------------
-         1. ENGRAVED DIAL TICKS GENERATOR
-         ------------------------------------------------------------------- */
-      const ticksGroup = document.getElementById('dialTicksGroup');
-      if (ticksGroup) {
-        for (let deg = 0; deg < 360; deg += 10) {
-          const rad = (deg * Math.PI) / 180;
-          const isMajor = deg % 30 === 0;
-          const rOuter = 174;
-          const rInner = isMajor ? 162 : 168;
-          const x1 = 190 + rInner * Math.cos(rad);
-          const y1 = 190 + rInner * Math.sin(rad);
-          const x2 = 190 + rOuter * Math.cos(rad);
-          const y2 = 190 + rOuter * Math.sin(rad);
-          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          line.setAttribute('x1', x1.toFixed(1));
-          line.setAttribute('y1', y1.toFixed(1));
-          line.setAttribute('x2', x2.toFixed(1));
-          line.setAttribute('y2', y2.toFixed(1));
-          line.setAttribute('stroke', isMajor ? 'rgba(206, 181, 255, 0.45)' : 'rgba(211, 211, 255, 0.16)');
-          line.setAttribute('stroke-width', isMajor ? '1.4' : '0.9');
-          ticksGroup.appendChild(line);
-        }
-      }
+  <!-- ===== HOME ===== -->
+  <section id="home" class="editorial-section" data-section="home" data-index="01" data-label="Home" data-icon="fa-compass">
+    <div class="section-inner">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div class="lg:col-span-7 reveal-item">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full mb-7"
+               style="border: 1px solid var(--border-periwinkle); background: rgba(128,138,255,0.12);">
+            <span class="font-mono text-[11px] tracking-[0.2em] uppercase" style="color: #CEB5FF;">01 // PORTFOLIO · 2025</span>
+            <span style="color: var(--ink-muted);">•</span>
+            <span class="font-mono text-[11px]" style="color: #8EC1DE;">DUBLIN, IE</span>
+          </div>
 
-      /* -------------------------------------------------------------------
-         2. SIGNATURE SEMI-CIRCULAR ROTARY NAVIGATION WHEEL
-         ------------------------------------------------------------------- */
-      const sections = Array.from(document.querySelectorAll('.editorial-section'));
-      const rotor = document.getElementById('rotaryRotor');
-      const wheelHousing = document.getElementById('rotaryWheelHousing');
-      const nodesContainer = document.getElementById('rotaryNodesContainer');
-      const telemetryIndex = document.getElementById('telemetryIndex');
-      const telemetryLabel = document.getElementById('telemetryLabel');
+          <h1 class="text-5xl sm:text-6xl xl:text-[76px] font-extrabold tracking-tight leading-[0.96] mb-6" style="color: var(--ink-primary);">
+            D. Surya<br />
+            <span class="four-color-gradient-text">Pranav Varma</span>
+          </h1>
 
-      const total = sections.length;
-      const stepAngle = 360 / total; // Evenly distributed around full 360° wheel so continuous rotation works smoothly
-      let activeIdx = 0;
-      let currentWheelRotation = 0;
-      let isManualLock = false;
-      let manualLockTimer = null;
+          <div class="flex flex-wrap items-center gap-3 mb-6">
+            <span class="text-lg sm:text-xl font-semibold" style="color: #8EC1DE;">Software Engineer</span>
+            <span style="color: var(--ink-muted);">/</span>
+            <span class="serif-accent text-2xl sm:text-3xl" style="color: #CEB5FF;">AI &amp; Full-Stack Architecture</span>
+          </div>
 
-      function isMobileLayout() {
-        return window.innerWidth <= 860;
-      }
+          <p class="text-base sm:text-[17px] leading-relaxed max-w-xl mb-8" style="color: var(--ink-secondary);">
+            I engineer <strong style="color: var(--ink-primary);">LLM-powered applications</strong> and ship production full-stack software.
+            Currently targeting <span style="color: #8EC1DE; font-weight: 600;">Intel Foundry's Software Solutions Engineering Internship</span>
+            — bridging clean systems engineering with applied generative AI.
+          </p>
 
-      function getFocalAngle() {
-        // Desktop: 9 o'clock apex is 180deg; Mobile: 12 o'clock apex is 270deg (-90deg)
-        return isMobileLayout() ? 270 : 180;
-      }
+          <div class="flex flex-wrap items-center gap-4 mb-10">
+            <a href="#projects" class="btn-lux-primary px-6 py-3.5 rounded-full font-bold text-sm transition-all inline-flex items-center gap-2.5">
+              <span>Explore Shipped Work</span>
+              <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+            <a href="#contact" class="px-6 py-3.5 rounded-full font-semibold text-sm inline-flex items-center gap-2.5 transition-all"
+               style="color: var(--ink-primary); background: rgba(128,138,255,0.14); border: 1px solid var(--border-periwinkle);">
+              <i class="fas fa-paper-plane text-xs" style="color: #CEB5FF;"></i>
+              <span>Get in Touch</span>
+            </a>
+          </div>
 
-      function getOrbitRadius() {
-        return isMobileLayout() ? 108 : 146;
-      }
-
-      // Build interactive detent nodes
-      const nodeElements = sections.map((sec, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'rotary-node';
-        btn.setAttribute('aria-label', `Navigate to ${sec.dataset.label}`);
-        btn.setAttribute('title', `${sec.dataset.index} · ${sec.dataset.label}`);
-
-        const inner = document.createElement('span');
-        inner.className = 'rotary-node-inner';
-        inner.innerHTML = `<i class="fas ${sec.dataset.icon} text-xs"></i><span class="rotary-node-num">${sec.dataset.index}</span>`;
-        btn.appendChild(inner);
-
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          goToSection(idx);
-        });
-
-        nodesContainer.appendChild(btn);
-        return { btn, inner, baseAngle: idx * stepAngle };
-      });
-
-      function positionNodesOnRim() {
-        const radius = getOrbitRadius();
-        nodeElements.forEach((item) => {
-          const rad = (item.baseAngle * Math.PI) / 180;
-          const x = Math.cos(rad) * radius;
-          const y = Math.sin(rad) * radius;
-          item.btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-        });
-      }
-
-      function updateWheelVisuals(targetIdx, customRotation) {
-        activeIdx = targetIdx;
-        const focal = getFocalAngle();
-        const desiredBase = focal - targetIdx * stepAngle;
-
-        if (typeof customRotation === 'number') {
-          currentWheelRotation = customRotation;
-        } else {
-          // Shortest angular path so wheel never spins wildly backward
-          let delta = ((desiredBase - currentWheelRotation + 540) % 360) - 180;
-          currentWheelRotation += delta;
-        }
-
-        rotor.style.transform = `rotate(${currentWheelRotation.toFixed(2)}deg)`;
-
-        nodeElements.forEach((item, idx) => {
-          // Counter-rotate icon container so icons & numbers remain upright
-          item.inner.style.transform = `rotate(${(-currentWheelRotation).toFixed(2)}deg)`;
-          item.btn.classList.toggle('active', idx === activeIdx);
-        });
-
-        const sec = sections[activeIdx];
-        if (sec) {
-          telemetryIndex.textContent = `${sec.dataset.index} / 0${total}`;
-          telemetryLabel.textContent = sec.dataset.label;
-        }
-      }
-
-      function goToSection(idx) {
-        const clamped = ((idx % total) + total) % total;
-        isManualLock = true;
-        clearTimeout(manualLockTimer);
-        updateWheelVisuals(clamped);
-        sections[clamped].scrollIntoView({ behavior: 'smooth', block: 'start' });
-        manualLockTimer = setTimeout(() => {
-          isManualLock = false;
-        }, 900);
-      }
-
-      // Initialize rim geometry
-      positionNodesOnRim();
-      updateWheelVisuals(0, getFocalAngle());
-
-      window.addEventListener('resize', () => {
-        positionNodesOnRim();
-        updateWheelVisuals(activeIdx);
-      });
-
-      // Scroll-driven active section detection
-      const sectionObserver = new IntersectionObserver(
-        (entries) => {
-          if (isManualLock) return;
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const idx = sections.indexOf(entry.target);
-              if (idx !== -1 && idx !== activeIdx) {
-                updateWheelVisuals(idx);
-              }
-            }
-          });
-        },
-        { rootMargin: '-38% 0px -38% 0px', threshold: 0.05 }
-      );
-      sections.forEach((sec) => sectionObserver.observe(sec));
-
-      // Mouse wheel directly over the rotary dial steps sections cleanly
-      let wheelCooldown = 0;
-      wheelHousing.addEventListener(
-        'wheel',
-        (e) => {
-          e.preventDefault();
-          const now = Date.now();
-          if (now - wheelCooldown < 260) return;
-          wheelCooldown = now;
-          const dir = e.deltaY > 0 ? 1 : -1;
-          goToSection(activeIdx + dir);
-        },
-        { passive: false }
-      );
-
-      // Pointer drag / spin gesture on the rotary dial
-      let dragging = false;
-      let startAngle = 0;
-      let startRotation = 0;
-      let dragMoved = false;
-
-      function getPointerAngle(clientX, clientY) {
-        const rect = wheelHousing.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
-      }
-
-      wheelHousing.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.rotary-node')) return;
-        dragging = true;
-        dragMoved = false;
-        startAngle = getPointerAngle(e.clientX, e.clientY);
-        startRotation = currentWheelRotation;
-        rotor.classList.add('is-dragging');
-        wheelHousing.setPointerCapture(e.pointerId);
-      });
-
-      wheelHousing.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const currentPtrAngle = getPointerAngle(e.clientX, e.clientY);
-        let diff = currentPtrAngle - startAngle;
-        if (Math.abs(diff) > 3) dragMoved = true;
-        const liveRot = startRotation + diff;
-        currentWheelRotation = liveRot;
-        rotor.style.transform = `rotate(${liveRot.toFixed(2)}deg)`;
-        nodeElements.forEach((item) => {
-          item.inner.style.transform = `rotate(${(-liveRot).toFixed(2)}deg)`;
-        });
-
-        // Live preview closest section while spinning
-        const focal = getFocalAngle();
-        const rawIdx = Math.round(((focal - liveRot) % 360 + 360) % 360 / stepAngle) % total;
-        const sec = sections[rawIdx];
-        if (sec) {
-          telemetryIndex.textContent = `${sec.dataset.index} / 0${total}`;
-          telemetryLabel.textContent = sec.dataset.label;
-        }
-      });
-
-      function endDrag(e) {
-        if (!dragging) return;
-        dragging = false;
-        rotor.classList.remove('is-dragging');
-        try {
-          wheelHousing.releasePointerCapture(e.pointerId);
-        } catch (_) {}
-
-        if (dragMoved) {
-          const focal = getFocalAngle();
-          const snappedIdx = Math.round(((focal - currentWheelRotation) % 360 + 360) % 360 / stepAngle) % total;
-          goToSection(snappedIdx);
-        }
-      }
-
-      wheelHousing.addEventListener('pointerup', endDrag);
-      wheelHousing.addEventListener('pointercancel', endDrag);
-
-      // Keyboard Up/Down arrow stepping when not typing in an input
-      window.addEventListener('keydown', (e) => {
-        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-        if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-          e.preventDefault();
-          goToSection(activeIdx + 1);
-        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-          e.preventDefault();
-          goToSection(activeIdx - 1);
-        }
-      });
-
-      /* -------------------------------------------------------------------
-         3. HERO INTERACTIVE SCHEMATIC & PARALLAX
-         ------------------------------------------------------------------- */
-      const schematicMessages = {
-        ingest: '01. INGEST // Parses PDFs, emails, and operational notes into clean semantic chunks.',
-        api: '02. SERVICES // FastAPI & Node.js REST backends with 25% faster PostgreSQL query execution.',
-        rag: 'CORE ENGINE // Python Retrieval-Augmented Generation with iterative user feedback loops.',
-        ui: '03. CLIENT UI // Responsive Angular & React interfaces engineered for clarity and speed.',
-        ops: '04. DEPLOY // AWS & GitHub Actions CI/CD with automated testing (-30% incidents).',
-      };
-
-      const readoutEl = document.getElementById('schematicReadout');
-      document.querySelectorAll('.pipeline-node').forEach((node) => {
-        node.addEventListener('click', () => {
-          const key = node.dataset.node;
-          if (readoutEl && schematicMessages[key]) {
-            readoutEl.textContent = schematicMessages[key];
-            readoutEl.style.color = '#CEB5FF';
-          }
-        });
-      });
-
-      /* -------------------------------------------------------------------
-         4. INTERACTIVE SKILL DOMAIN FILTER & STRENGTH GAUGES
-         ------------------------------------------------------------------- */
-      const filterBtns = document.querySelectorAll('.skill-filter-btn');
-      const domainCards = document.querySelectorAll('.skill-domain-card');
-
-      filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const filter = btn.dataset.filter;
-          filterBtns.forEach((b) => {
-            b.classList.remove('active', 'bg-periwinkle', 'text-obsidian', 'border-mist');
-            b.classList.add('bg-surface', 'text-mist/80', 'border-mist/15');
-          });
-          btn.classList.add('active', 'bg-periwinkle', 'text-obsidian', 'border-mist');
-          btn.classList.remove('bg-surface', 'text-mist/80', 'border-mist/15');
-
-          domainCards.forEach((card) => {
-            const matches = filter === 'all' || card.dataset.category === filter;
-            card.style.display = matches ? 'block' : 'none';
-          });
-        });
-      });
-
-      // Core Strengths Radial Gauges
-      const strengths = [
-        { name: 'Python', score: 8, color: '#808AFF' },
-        { name: 'RAG / LLMs', score: 7, color: '#CEB5FF' },
-        { name: 'Problem Solving', score: 8, color: '#8EC1DE' },
-        { name: 'System Design', score: 7, color: '#D3D3FF' },
-        { name: 'Communication', score: 8, color: '#CEB5FF' },
-        { name: 'Learning Speed', score: 9, color: '#8EC1DE' },
-      ];
-
-      const gaugesContainer = document.getElementById('strengthGauges');
-      if (gaugesContainer) {
-        const radius = 34;
-        const circumference = 2 * Math.PI * radius;
-
-        strengths.forEach((item) => {
-          const offset = circumference - (item.score / 10) * circumference;
-          const card = document.createElement('div');
-          card.className = 'flex flex-col items-center text-center p-3 rounded-xl bg-obsidian/70 border border-mist/10 hover:border-periwinkle/40 transition-colors';
-          card.innerHTML = `
-            <div class="relative w-20 h-20 mb-2.5 flex items-center justify-center">
-              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 84 84">
-                <circle cx="42" cy="42" r="${radius}" fill="none" stroke="rgba(211,211,255,0.1)" stroke-width="5" />
-                <circle cx="42" cy="42" r="${radius}" fill="none" stroke="${item.color}" stroke-width="5"
-                        stroke-linecap="round"
-                        stroke-dasharray="${circumference.toFixed(1)}"
-                        stroke-dashoffset="${offset.toFixed(1)}" />
-              </svg>
-              <span class="absolute font-mono text-sm font-bold text-mist">${item.score}<span class="text-[10px] text-mist/50">/10</span></span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl">
+            <div class="px-3.5 py-2.5 rounded-xl flex items-center gap-2.5"
+                 style="background: rgba(128,138,255,0.12); border: 1px solid var(--border-periwinkle);">
+              <i class="fas fa-location-dot text-xs" style="color: #808AFF;"></i>
+              <span class="text-xs font-medium" style="color: var(--ink-secondary);">Dublin, Ireland</span>
             </div>
-            <span class="text-xs font-semibold text-mist/90">${item.name}</span>
-          `;
-          gaugesContainer.appendChild(card);
-        });
-      }
+            <div class="px-3.5 py-2.5 rounded-xl flex items-center gap-2.5"
+                 style="background: rgba(142,193,222,0.12); border: 1px solid var(--border-ice);">
+              <i class="fas fa-car text-xs" style="color: #8EC1DE;"></i>
+              <span class="text-xs font-medium" style="color: var(--ink-secondary);">Own car · Leixlip</span>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-xl flex items-center gap-2.5"
+                 style="background: rgba(206,181,255,0.12); border: 1px solid var(--border-lavender);">
+              <i class="fas fa-graduation-cap text-xs" style="color: #CEB5FF;"></i>
+              <span class="text-xs font-medium" style="color: var(--ink-secondary);">MSc @ NCI</span>
+            </div>
+            <div class="px-3.5 py-2.5 rounded-xl flex items-center gap-2.5"
+                 style="background: rgba(211,211,255,0.12); border: 1px solid var(--border-mist);">
+              <i class="fab fa-aws text-sm" style="color: #808AFF;"></i>
+              <span class="text-xs font-medium" style="color: var(--ink-secondary);">AWS Certified</span>
+            </div>
+          </div>
+        </div>
 
-      /* -------------------------------------------------------------------
-         5. PROJECT ARCHITECTURE PREVIEW MODAL
-         ------------------------------------------------------------------- */
-      const projectSpecs = {
-        rag: {
-          badge: '01 // PYTHON · RAG PIPELINE',
-          title: 'RAG Chatbot',
-          desc: 'Retrieval-augmented chatbot built in Python that ingests multi-format documents (PDFs, emails, notes) and synthesises grounded natural-language responses with continuous feedback refinement.',
-          bullets: [
-            'Document ingestion & chunking pipeline supporting PDFs, emails, and plain-text notes.',
-            'Semantic retrieval layer surfacing relevant context before LLM synthesis.',
-            'Built-in user feedback loop so answer relevance improves across iterations.',
-          ],
-          tags: ['Python', 'RAG', 'LLMs'],
-          link: 'https://github.com/Surya192003',
-          linkLabel: 'View on GitHub',
-        },
-        nearby: {
-          badge: '02 // REAL-TIME FULL-STACK APP',
-          title: 'NearbyHearts',
-          desc: 'Live web application recreating the classic photo-booth experience inside a video call — turning synchronized snapshots into a shareable photobooth strip.',
-          bullets: [
-            'Real-time synchronization layer powered by a Node.js backend.',
-            'Captures live video-call frames and composes them into a classic multi-frame photobooth strip.',
-            'Deployed and live in production on Render.',
-          ],
-          tags: ['Node.js', 'Real-time', 'Render'],
-          link: 'https://nearbyhearts.onrender.com/',
-          linkLabel: 'Launch Live Demo',
-        },
-        clientweb: {
-          badge: '03 // FREELANCE AI DELIVERY',
-          title: 'AI-Generated Client Websites',
-          desc: 'End-to-end freelance delivery of AI-generated, personalised web applications for real clients — spanning LLM content generation, rapid prototyping, deployment, and post-launch support.',
-          bullets: [
-            'Automated LLM copy & content generation tailored to each client’s domain.',
-            'Full-stack prototyping, responsive UI implementation, and cloud deployment.',
-            'Ongoing post-launch iteration and maintenance for live client sites.',
-          ],
-          tags: ['AI content', 'Full-stack', 'Freelance'],
-          link: 'https://portfolio-7a8i.onrender.com',
-          linkLabel: 'Visit Live Showcase',
-        },
-      };
+        <div class="lg:col-span-5 reveal-item" style="transition-delay: 120ms;">
+          <div class="lux-card p-5 sm:p-6">
+            <div class="flex items-center justify-between pb-3.5 mb-4" style="border-bottom: 1px solid var(--border-mist);">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full" style="background: #808AFF;"></span>
+                <span class="font-mono text-[11px] uppercase tracking-wider" style="color: var(--ink-secondary);">SYS.ARCH · AI + FULL-STACK</span>
+              </div>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded"
+                    style="color: #8EC1DE; background: rgba(142,193,222,0.15); border: 1px solid var(--border-ice);">INTERACTIVE</span>
+            </div>
 
-      const modal = document.getElementById('projectModal');
-      const closeModalBtn = document.getElementById('closeModalBtn');
+            <svg viewBox="0 0 420 310" class="w-full h-auto select-none" aria-hidden="true">
+              <defs>
+                <linearGradient id="pipeFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#808AFF" />
+                  <stop offset="50%" stop-color="#CEB5FF" />
+                  <stop offset="100%" stop-color="#8EC1DE" />
+                </linearGradient>
+              </defs>
+              <path d="M 95 75 C 155 75, 155 155, 210 155" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <path d="M 95 235 C 155 235, 155 155, 210 155" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <path d="M 210 155 C 265 155, 265 75, 325 75" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" />
+              <path d="M 210 155 C 265 155, 265 235, 325 235" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" />
 
-      document.querySelectorAll('[data-preview-project]').forEach((trigger) => {
-        trigger.addEventListener('click', () => {
-          const spec = projectSpecs[trigger.dataset.previewProject];
-          if (!spec) return;
-          document.getElementById('modalBadge').textContent = spec.badge;
-          document.getElementById('modalTitle').textContent = spec.title;
-          document.getElementById('modalDesc').textContent = spec.desc;
-          document.getElementById('modalBullets').innerHTML = spec.bullets
-            .map((b) => `<li class="flex items-start gap-2"><span class="text-periwinkle">▹</span><span>${b}</span></li>`)
-            .join('');
-          document.getElementById('modalTags').innerHTML = spec.tags
-            .map((t) => `<span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-surface text-mist border border-mist/15">${t}</span>`)
-            .join('');
-          const linkEl = document.getElementById('modalLink');
-          linkEl.href = spec.link;
-          document.getElementById('modalLinkLabel').textContent = spec.linkLabel;
+              <g class="pipeline-node cursor-pointer" data-node="ingest" transform="translate(20, 42)">
+                <rect width="120" height="66" rx="12" fill="var(--bg-elevated)" stroke="#8EC1DE" stroke-width="1.2" />
+                <circle cx="18" cy="20" r="4" fill="#8EC1DE" class="schematic-pulse" />
+                <text x="30" y="24" fill="var(--ink-primary)" font-family="JetBrains Mono" font-size="10" font-weight="600">01. INGEST</text>
+                <text x="14" y="44" fill="#8EC1DE" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">PDFs · SQL · Logs</text>
+              </g>
 
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
-        });
+              <g class="pipeline-node cursor-pointer" data-node="api" transform="translate(20, 202)">
+                <rect width="120" height="66" rx="12" fill="var(--bg-elevated)" stroke="#808AFF" stroke-width="1.2" />
+                <circle cx="18" cy="20" r="4" fill="#808AFF" class="schematic-pulse" />
+                <text x="30" y="24" fill="var(--ink-primary)" font-family="JetBrains Mono" font-size="10" font-weight="600">02. SERVICES</text>
+                <text x="14" y="44" fill="#CEB5FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">FastAPI · Node.js</text>
+              </g>
+
+              <g class="pipeline-node cursor-pointer" data-node="rag" transform="translate(152, 114)">
+                <rect width="116" height="82" rx="16" fill="rgba(206,181,255,0.18)" stroke="#CEB5FF" stroke-width="1.6" />
+                <text x="58" y="31" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="10" font-weight="600">CORE ENGINE</text>
+                <text x="58" y="51" text-anchor="middle" fill="var(--ink-primary)" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">RAG + LLMs</text>
+                <text x="58" y="67" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9">Python · Embeddings</text>
+              </g>
+
+              <g class="pipeline-node cursor-pointer" data-node="ui" transform="translate(280, 42)">
+                <rect width="120" height="66" rx="12" fill="var(--bg-elevated)" stroke="#CEB5FF" stroke-width="1.2" />
+                <circle cx="18" cy="20" r="4" fill="#CEB5FF" class="schematic-pulse" />
+                <text x="30" y="24" fill="var(--ink-primary)" font-family="JetBrains Mono" font-size="10" font-weight="600">03. CLIENT UI</text>
+                <text x="14" y="44" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">React · Angular</text>
+              </g>
+
+              <g class="pipeline-node cursor-pointer" data-node="ops" transform="translate(280, 202)">
+                <rect width="120" height="66" rx="12" fill="var(--bg-elevated)" stroke="#8EC1DE" stroke-width="1.2" />
+                <circle cx="18" cy="20" r="4" fill="#8EC1DE" class="schematic-pulse" />
+                <text x="30" y="24" fill="var(--ink-primary)" font-family="JetBrains Mono" font-size="10" font-weight="600">04. DEPLOY</text>
+                <text x="14" y="44" fill="#8EC1DE" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">AWS · CI/CD · -30%</text>
+              </g>
+            </svg>
+
+            <div class="mt-3 pt-3 flex items-center justify-between gap-3" style="border-top: 1px solid var(--border-mist);">
+              <p id="schematicReadout" class="font-mono text-[11px] leading-snug" style="color: var(--ink-secondary);">
+                Click any node above to inspect architecture telemetry.
+              </p>
+              <span class="font-mono text-[10px] shrink-0" style="color: #808AFF;">v2.5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="editorial-section" data-section="about" data-index="02" data-label="About" data-icon="fa-user-astronaut">
+    <div class="section-inner">
+      <div class="reveal-item mb-10">
+        <span class="font-mono text-xs tracking-[0.22em] uppercase block mb-3" style="color: #808AFF;">02 // ARCHITECTURAL DOSSIER</span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight" style="color: var(--ink-primary);">
+          Engineer by <span class="serif-accent text-4xl sm:text-6xl font-normal" style="color: #CEB5FF;">trade</span>,<br />
+          builder by <span class="four-color-gradient-text">instinct.</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5 reveal-item">
+          <div class="lux-card p-6 aspect-square max-w-[360px] mx-auto flex items-center justify-center">
+            <svg viewBox="0 0 320 320" class="w-full h-full" aria-hidden="true">
+              <defs>
+                <linearGradient id="monogramGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#808AFF" />
+                  <stop offset="45%" stop-color="#CEB5FF" />
+                  <stop offset="100%" stop-color="#8EC1DE" />
+                </linearGradient>
+              </defs>
+              <circle cx="160" cy="160" r="132" fill="none" stroke="var(--border-mist)" stroke-width="1" />
+              <circle cx="160" cy="160" r="102" fill="none" stroke="var(--border-periwinkle)" stroke-width="1" stroke-dasharray="6 6" />
+              <polygon points="160,34 269,97 269,223 160,286 51,223 51,97"
+                       fill="rgba(128,138,255,0.08)" stroke="var(--border-lavender)" stroke-width="1" />
+              <circle cx="160" cy="34" r="4.5" fill="#D3D3FF" />
+              <circle cx="269" cy="97" r="4.5" fill="#CEB5FF" />
+              <circle cx="269" cy="223" r="4.5" fill="#8EC1DE" />
+              <circle cx="160" cy="286" r="4.5" fill="#808AFF" />
+              <circle cx="51" cy="223" r="4.5" fill="#CEB5FF" />
+              <circle cx="51" cy="97" r="4.5" fill="#8EC1DE" />
+              <text x="160" y="168" text-anchor="middle" fill="url(#monogramGrad)" font-family="Plus Jakarta Sans" font-size="62" font-weight="800" letter-spacing="-3">SPV</text>
+              <text x="160" y="196" text-anchor="middle" fill="var(--ink-muted)" font-family="JetBrains Mono" font-size="10" letter-spacing="3">DUBLIN · IRELAND</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 reveal-item" style="transition-delay: 100ms;">
+          <div class="space-y-5 text-base sm:text-[17px] leading-relaxed mb-8" style="color: var(--ink-secondary);">
+            <p>
+              I'm a software engineer who enjoys both halves of a product — the
+              <strong style="color: var(--ink-primary);">code</strong> and the
+              <strong style="color: #CEB5FF;">story</strong>. Fluent across the stack with
+              <span style="color: #8EC1DE; font-weight: 500;">Python, Angular, React, Node.js, and FastAPI</span>,
+              adding AI where it makes a measurable difference.
+            </p>
+            <p>
+              I've shipped a <strong style="color: var(--ink-primary);">RAG chatbot</strong> in Python,
+              built AI-generated web apps for real clients, and delivered production work at
+              <span style="color: #808AFF; font-weight: 600;">Sharkify.AI</span>. I learn fast,
+              ask sharp architectural questions, and turn ambiguous problems into working prototypes.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="lux-card p-5">
+              <div class="font-mono text-[11px] uppercase tracking-wider mb-2" style="color: #8EC1DE;">Production</div>
+              <div class="text-3xl sm:text-4xl font-extrabold mb-1" style="color: #8EC1DE;">2+</div>
+              <div class="text-xs" style="color: var(--ink-muted);">Shipped End-to-End Products</div>
+            </div>
+            <div class="lux-card p-5">
+              <div class="font-mono text-[11px] uppercase tracking-wider mb-2" style="color: #CEB5FF;">PostgreSQL</div>
+              <div class="text-3xl sm:text-4xl font-extrabold mb-1" style="color: #CEB5FF;">25%</div>
+              <div class="text-xs" style="color: var(--ink-muted);">Faster API Response Times</div>
+            </div>
+            <div class="lux-card p-5">
+              <div class="font-mono text-[11px] uppercase tracking-wider mb-2" style="color: #808AFF;">Reliability</div>
+              <div class="text-3xl sm:text-4xl font-extrabold mb-1" style="color: #808AFF;">30%</div>
+              <div class="text-xs" style="color: var(--ink-muted);">Fewer Incidents via Tests</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SKILLS ===== -->
+  <section id="skills" class="editorial-section" data-section="skills" data-index="03" data-label="Skills" data-icon="fa-layer-group">
+    <div class="section-inner">
+      <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-xs tracking-[0.22em] uppercase block mb-3" style="color: #8EC1DE;">03 // TECHNICAL STACK</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color: var(--ink-primary);">
+            Tools I <span class="four-color-gradient-text">build with.</span>
+          </h2>
+        </div>
+        <p class="text-sm max-w-sm" style="color: var(--ink-muted);">
+          Grouped by what I actually ship in production — zero padding, zero invented buzzwords.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="lux-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style="background: rgba(128,138,255,0.18); border: 1px solid var(--border-periwinkle); color: #808AFF;">
+              <i class="fas fa-code text-sm"></i>
+            </span>
+            <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">01 // CORE</span>
+          </div>
+          <h3 class="text-base font-bold mb-3" style="color: var(--ink-primary);">Languages</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(128,138,255,0.20); color: #808AFF; border: 1px solid var(--border-periwinkle);">Python ★</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">JavaScript</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">TypeScript</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">SQL</span>
+          </div>
+        </div>
+
+        <div class="lux-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style="background: rgba(206,181,255,0.18); border: 1px solid var(--border-lavender); color: #CEB5FF;">
+              <i class="fas fa-brain text-sm"></i>
+            </span>
+            <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">02 // INTELLIGENCE</span>
+          </div>
+          <h3 class="text-base font-bold mb-3" style="color: var(--ink-primary);">AI &amp; LLMs</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(206,181,255,0.20); color: #CEB5FF; border: 1px solid var(--border-lavender);">Generative AI ★</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(206,181,255,0.20); color: #CEB5FF; border: 1px solid var(--border-lavender);">RAG ★</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">LLM apps</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">AI content gen</span>
+          </div>
+        </div>
+
+        <div class="lux-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style="background: rgba(142,193,222,0.18); border: 1px solid var(--border-ice); color: #8EC1DE;">
+              <i class="fas fa-server text-sm"></i>
+            </span>
+            <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">03 // SYSTEMS</span>
+          </div>
+          <h3 class="text-base font-bold mb-3" style="color: var(--ink-primary);">Backend &amp; APIs</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">Node.js</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">FastAPI</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">REST APIs</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">PostgreSQL</span>
+          </div>
+        </div>
+
+        <div class="lux-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style="background: rgba(211,211,255,0.18); border: 1px solid var(--border-mist); color: #D3D3FF;">
+              <i class="fas fa-wand-magic-sparkles text-sm"></i>
+            </span>
+            <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">04 // INTERFACE</span>
+          </div>
+          <h3 class="text-base font-bold mb-3" style="color: var(--ink-primary);">Frontend</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">Angular</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">React</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">HTML/CSS</span>
+          </div>
+        </div>
+
+        <div class="lux-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style="background: rgba(142,193,222,0.18); border: 1px solid var(--border-ice); color: #8EC1DE;">
+              <i class="fab fa-aws text-sm"></i>
+            </span>
+            <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">05 // INFRA</span>
+          </div>
+          <h3 class="text-base font-bold mb-3" style="color: var(--ink-primary);">Platforms &amp; DevOps</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">Windows</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">Git</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">GitHub Actions</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">AWS</span>
+          </div>
+        </div>
+
+        <div class="lux-card p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style="background: rgba(128,138,255,0.18); border: 1px solid var(--border-periwinkle); color: #808AFF;">
+              <i class="fas fa-database text-sm"></i>
+            </span>
+            <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">06 // STORAGE</span>
+          </div>
+          <h3 class="text-base font-bold mb-3" style="color: var(--ink-primary);">Data &amp; Web</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">SQL</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">NoSQL</span>
+            <span class="px-3 py-1 rounded-full text-xs" style="background: var(--bg-elevated); color: var(--ink-secondary); border: 1px solid var(--border-mist);">Full-stack web</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section id="projects" class="editorial-section" data-section="projects" data-index="04" data-label="Projects" data-icon="fa-cubes">
+    <div class="section-inner">
+      <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs tracking-[0.22em] uppercase block mb-3" style="color: #CEB5FF;">04 // SELECTED BUILDS</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color: var(--ink-primary);">
+            Things I've <span class="four-color-gradient-text">shipped.</span>
+          </h2>
+        </div>
+        <p class="text-sm max-w-sm" style="color: var(--ink-muted);">
+          Real projects, real users — click any preview to inspect.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <article class="lux-card overflow-hidden flex flex-col reveal-item">
+          <div class="relative h-48 p-4 overflow-hidden cursor-pointer"
+               style="background: var(--bg-elevated); border-bottom: 1px solid var(--border-mist);"
+               data-preview-project="rag">
+            <svg viewBox="0 0 320 150" aria-hidden="true" class="w-full h-full">
+              <rect x="14" y="20" width="76" height="30" rx="6" fill="var(--bg-base)" stroke="#8EC1DE" stroke-width="1" />
+              <text x="52" y="39" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9">PDF / Email</text>
+              <rect x="14" y="60" width="76" height="30" rx="6" fill="var(--bg-base)" stroke="#CEB5FF" stroke-width="1" />
+              <text x="52" y="79" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="9">Notes Chunk</text>
+              <rect x="14" y="100" width="76" height="30" rx="6" fill="var(--bg-base)" stroke="#808AFF" stroke-width="1" />
+              <text x="52" y="119" text-anchor="middle" fill="#D3D3FF" font-family="JetBrains Mono" font-size="9">Feedback Loop</text>
+              <path d="M 90 35 L 136 75 M 90 75 L 136 75 M 90 115 L 136 75" stroke="#808AFF" stroke-width="1.2" stroke-dasharray="3 3" />
+              <rect x="136" y="45" width="74" height="60" rx="10" fill="rgba(206,181,255,0.18)" stroke="#CEB5FF" stroke-width="1.4" />
+              <text x="173" y="71" text-anchor="middle" fill="var(--ink-primary)" font-family="Plus Jakarta Sans" font-size="10" font-weight="700">Python RAG</text>
+              <text x="173" y="86" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="8">Top-K Context</text>
+              <path d="M 210 75 L 236 75" stroke="#8EC1DE" stroke-width="1.4" />
+              <rect x="236" y="36" width="72" height="78" rx="10" fill="var(--bg-base)" stroke="#8EC1DE" stroke-width="1.2" />
+              <line x1="246" y1="54" x2="296" y2="54" stroke="#D3D3FF" stroke-width="2" stroke-linecap="round" />
+              <line x1="246" y1="68" x2="288" y2="68" stroke="#CEB5FF" stroke-width="2" stroke-linecap="round" />
+              <line x1="246" y1="82" x2="294" y2="82" stroke="#8EC1DE" stroke-width="2" stroke-linecap="round" />
+              <text x="272" y="102" text-anchor="middle" fill="#808AFF" font-family="JetBrains Mono" font-size="8">Cited Reply</text>
+            </svg>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full font-mono text-[10px]"
+                  style="background: var(--bg-base); border: 1px solid var(--border-mist); color: #8EC1DE;">
+              <i class="fas fa-expand-alt mr-1"></i>Inspect
+            </span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-bold" style="color: var(--ink-primary);">RAG Chatbot</h3>
+              <span class="font-mono text-[11px]" style="color: #808AFF;">01</span>
+            </div>
+            <p class="text-sm leading-relaxed flex-1 mb-5" style="color: var(--ink-secondary);">
+              Retrieval-augmented chatbot in Python that reads documents (PDFs, emails, notes) and answers questions in natural language, with a feedback loop so answers improve over time.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(128,138,255,0.15); color: #808AFF; border: 1px solid var(--border-periwinkle);">Python</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(206,181,255,0.15); color: #CEB5FF; border: 1px solid var(--border-lavender);">RAG</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(142,193,222,0.15); color: #8EC1DE; border: 1px solid var(--border-ice);">LLMs</span>
+            </div>
+            <div class="pt-4 flex items-center justify-between" style="border-top: 1px solid var(--border-mist);">
+              <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-2 text-xs font-semibold" style="color: #8EC1DE;">
+                <i class="fab fa-github text-sm"></i> GitHub Repo
+              </a>
+              <button type="button" data-preview-project="rag" class="text-xs font-mono" style="color: #CEB5FF;">Spec →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="lux-card overflow-hidden flex flex-col reveal-item" style="transition-delay: 100ms;">
+          <div class="relative h-48 p-4 overflow-hidden cursor-pointer"
+               style="background: var(--bg-elevated); border-bottom: 1px solid var(--border-mist);"
+               data-preview-project="nearby">
+            <svg viewBox="0 0 320 150" aria-hidden="true" class="w-full h-full">
+              <rect x="18" y="20" width="150" height="110" rx="12" fill="var(--bg-base)" stroke="#8EC1DE" stroke-width="1.3" />
+              <circle cx="93" cy="66" r="22" fill="rgba(206,181,255,0.18)" stroke="#CEB5FF" stroke-width="1.2" />
+              <circle cx="93" cy="60" r="7" fill="#D3D3FF" />
+              <path d="M 79 81 C 83 72, 103 72, 107 81" fill="none" stroke="#D3D3FF" stroke-width="1.6" stroke-linecap="round" />
+              <rect x="30" y="104" width="54" height="14" rx="7" fill="#808AFF" />
+              <text x="57" y="114" text-anchor="middle" fill="#080914" font-family="JetBrains Mono" font-size="8" font-weight="700">SNAP LIVE</text>
+              <text x="128" y="114" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="8">WS SYNC</text>
+              <rect x="196" y="14" width="104" height="122" rx="10" fill="rgba(206,181,255,0.10)" stroke="#CEB5FF" stroke-width="1.3" />
+              <rect x="208" y="24" width="80" height="28" rx="4" fill="var(--bg-base)" stroke="#808AFF" stroke-width="0.9" />
+              <rect x="208" y="58" width="80" height="28" rx="4" fill="var(--bg-base)" stroke="#CEB5FF" stroke-width="0.9" />
+              <rect x="208" y="92" width="80" height="28" rx="4" fill="var(--bg-base)" stroke="#8EC1DE" stroke-width="0.9" />
+              <text x="248" y="131" text-anchor="middle" fill="#D3D3FF" font-family="JetBrains Mono" font-size="7.5">PHOTOBOOTH STRIP</text>
+            </svg>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full font-mono text-[10px]"
+                  style="background: var(--bg-base); border: 1px solid var(--border-mist); color: #8EC1DE;">
+              <i class="fas fa-expand-alt mr-1"></i>Inspect
+            </span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-bold" style="color: var(--ink-primary);">NearbyHearts</h3>
+              <span class="font-mono text-[11px]" style="color: #8EC1DE;">02</span>
+            </div>
+            <p class="text-sm leading-relaxed flex-1 mb-5" style="color: var(--ink-secondary);">
+              Live web app recreating the classic photo-booth experience inside a video call — snapshots become a photobooth-style strip. Real-time layer built with a Node.js backend.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(142,193,222,0.15); color: #8EC1DE; border: 1px solid var(--border-ice);">Node.js</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(128,138,255,0.15); color: #808AFF; border: 1px solid var(--border-periwinkle);">Real-time</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(206,181,255,0.15); color: #CEB5FF; border: 1px solid var(--border-lavender);">Render</span>
+            </div>
+            <div class="pt-4 flex items-center justify-between" style="border-top: 1px solid var(--border-mist);">
+              <a href="https://nearbyhearts.onrender.com/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-2 text-xs font-semibold" style="color: #8EC1DE;">
+                <i class="fas fa-arrow-up-right-from-square text-xs"></i> Live Demo
+              </a>
+              <button type="button" data-preview-project="nearby" class="text-xs font-mono" style="color: #CEB5FF;">Spec →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="lux-card overflow-hidden flex flex-col reveal-item" style="transition-delay: 200ms;">
+          <div class="relative h-48 p-4 overflow-hidden cursor-pointer"
+               style="background: var(--bg-elevated); border-bottom: 1px solid var(--border-mist);"
+               data-preview-project="clientweb">
+            <svg viewBox="0 0 320 150" aria-hidden="true" class="w-full h-full">
+              <rect x="20" y="16" width="280" height="28" rx="8" fill="var(--bg-base)" stroke="#808AFF" stroke-width="1.2" />
+              <circle cx="35" cy="30" r="4" fill="#CEB5FF" />
+              <text x="48" y="34" fill="#D3D3FF" font-family="JetBrains Mono" font-size="9">LLM Prompt → Brand Copy + Layout</text>
+              <path d="M 160 44 L 160 60" stroke="#8EC1DE" stroke-width="1.4" />
+              <rect x="28" y="60" width="124" height="74" rx="8" fill="var(--bg-base)" stroke="#CEB5FF" stroke-width="1.2" />
+              <rect x="38" y="72" width="60" height="8" rx="4" fill="#CEB5FF" />
+              <rect x="38" y="86" width="102" height="6" rx="3" fill="rgba(211,211,255,0.3)" />
+              <rect x="38" y="98" width="44" height="22" rx="4" fill="rgba(128,138,255,0.25)" stroke="#808AFF" stroke-width="0.8" />
+              <rect x="88" y="98" width="52" height="22" rx="4" fill="rgba(142,193,222,0.2)" stroke="#8EC1DE" stroke-width="0.8" />
+              <rect x="168" y="60" width="124" height="74" rx="8" fill="var(--bg-base)" stroke="#8EC1DE" stroke-width="1.2" />
+              <text x="230" y="85" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9" font-weight="600">PRODUCTION</text>
+              <text x="230" y="103" text-anchor="middle" fill="var(--ink-primary)" font-family="Plus Jakarta Sans" font-size="11" font-weight="700">End-to-End Ship</text>
+              <text x="230" y="119" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="8">Client Handover ✓</text>
+            </svg>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full font-mono text-[10px]"
+                  style="background: var(--bg-base); border: 1px solid var(--border-mist); color: #8EC1DE;">
+              <i class="fas fa-expand-alt mr-1"></i>Inspect
+            </span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-bold" style="color: var(--ink-primary);">AI Client Websites</h3>
+              <span class="font-mono text-[11px]" style="color: #CEB5FF;">03</span>
+            </div>
+            <p class="text-sm leading-relaxed flex-1 mb-5" style="color: var(--ink-secondary);">
+              Freelance work delivering AI-generated personalised web applications end-to-end for real clients — from LLM content generation and prototyping to deployment and post-launch support.
+            </p>
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(206,181,255,0.15); color: #CEB5FF; border: 1px solid var(--border-lavender);">AI content</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(128,138,255,0.15); color: #808AFF; border: 1px solid var(--border-periwinkle);">Full-stack</span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background: rgba(142,193,222,0.15); color: #8EC1DE; border: 1px solid var(--border-ice);">Freelance</span>
+            </div>
+            <div class="pt-4 flex items-center justify-between" style="border-top: 1px solid var(--border-mist);">
+              <a href="https://portfolio-7a8i.onrender.com" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-2 text-xs font-semibold" style="color: #8EC1DE;">
+                <i class="fas fa-arrow-up-right-from-square text-xs"></i> Live Portfolio
+              </a>
+              <button type="button" data-preview-project="clientweb" class="text-xs font-mono" style="color: #CEB5FF;">Spec →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EXPERIENCE ===== -->
+  <section id="experience" class="editorial-section" data-section="experience" data-index="05" data-label="Experience" data-icon="fa-briefcase">
+    <div class="section-inner">
+      <div class="reveal-item mb-10">
+        <span class="font-mono text-xs tracking-[0.22em] uppercase block mb-3" style="color: #808AFF;">05 // CAREER &amp; ACADEMIC TRACK</span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color: var(--ink-primary);">
+          The <span class="four-color-gradient-text">journey</span> so far.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="reveal-item">
+          <div class="flex items-center gap-2.5 mb-6">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center"
+                  style="background: rgba(128,138,255,0.18); border: 1px solid var(--border-periwinkle); color: #808AFF;">
+              <i class="fas fa-briefcase text-xs"></i>
+            </span>
+            <h3 class="font-mono text-xs tracking-[0.2em] uppercase font-semibold" style="color: var(--ink-primary);">Experience</h3>
+          </div>
+
+          <div class="relative pl-7 space-y-6">
+            <div class="absolute left-[9px] top-2 bottom-2 w-[1.5px]"
+                 style="background: linear-gradient(to bottom, #808AFF, #CEB5FF, transparent);"></div>
+
+            <div class="lux-card p-6 relative">
+              <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full"
+                    style="background: var(--bg-base); border: 2px solid #808AFF; box-shadow: 0 0 12px #808AFF;"></span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider" style="color: #8EC1DE;">JUL 2024 – NOV 2024</span>
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px]"
+                      style="background: rgba(128,138,255,0.15); color: #808AFF; border: 1px solid var(--border-periwinkle);">PRODUCTION</span>
+              </div>
+              <h4 class="text-lg font-bold" style="color: var(--ink-primary);">Software Engineer</h4>
+              <div class="text-sm font-semibold mb-4" style="color: #CEB5FF;">Sharkify.AI · Ireland / Remote</div>
+              <ul class="space-y-2 text-sm" style="color: var(--ink-secondary);">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 text-xs" style="color: #808AFF;">▹</span>
+                  <span>Built production <strong style="color: var(--ink-primary);">Angular</strong> frontends and <strong style="color: var(--ink-primary);">Node.js</strong> services</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 text-xs" style="color: #8EC1DE;">▹</span>
+                  <span>Optimised <strong style="color: var(--ink-primary);">PostgreSQL</strong> queries for <span style="color: #8EC1DE; font-weight: 600;">25% faster</span> API responses</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 text-xs" style="color: #CEB5FF;">▹</span>
+                  <span>Cut incidents by <span style="color: #CEB5FF; font-weight: 600;">30%</span> with automated tests</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="lux-card p-6 relative">
+              <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full"
+                    style="background: var(--bg-base); border: 2px solid #8EC1DE; box-shadow: 0 0 12px #8EC1DE;"></span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider" style="color: #8EC1DE;">JAN 2024 – PRESENT</span>
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px]"
+                      style="background: rgba(142,193,222,0.15); color: #8EC1DE; border: 1px solid var(--border-ice);">ACTIVE</span>
+              </div>
+              <h4 class="text-lg font-bold" style="color: var(--ink-primary);">Freelance Full-Stack Developer</h4>
+              <div class="text-sm font-semibold mb-4" style="color: #CEB5FF;">Self-Employed · Remote</div>
+              <ul class="space-y-2 text-sm" style="color: var(--ink-secondary);">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 text-xs" style="color: #808AFF;">▹</span>
+                  <span>Delivered AI-generated personalised web applications end-to-end</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1 text-xs" style="color: #8EC1DE;">▹</span>
+                  <span>LLM content generation, prototyping, deployment, and post-launch support</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-item" style="transition-delay: 120ms;">
+          <div class="flex items-center gap-2.5 mb-6">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center"
+                  style="background: rgba(206,181,255,0.18); border: 1px solid var(--border-lavender); color: #CEB5FF;">
+              <i class="fas fa-graduation-cap text-xs"></i>
+            </span>
+            <h3 class="font-mono text-xs tracking-[0.2em] uppercase font-semibold" style="color: var(--ink-primary);">Education</h3>
+          </div>
+
+          <div class="relative pl-7 space-y-6">
+            <div class="absolute left-[9px] top-2 bottom-2 w-[1.5px]"
+                 style="background: linear-gradient(to bottom, #CEB5FF, #8EC1DE, transparent);"></div>
+
+            <div class="lux-card p-6 relative">
+              <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full"
+                    style="background: var(--bg-base); border: 2px solid #CEB5FF; box-shadow: 0 0 12px #CEB5FF;"></span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider" style="color: #CEB5FF;">2025 – 2026</span>
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px]"
+                      style="background: rgba(206,181,255,0.15); color: #CEB5FF; border: 1px solid var(--border-lavender);">DUBLIN</span>
+              </div>
+              <h4 class="text-lg font-bold" style="color: var(--ink-primary);">MSc Open Data Practice</h4>
+              <div class="text-sm font-semibold mb-3" style="color: #8EC1DE;">National College of Ireland</div>
+              <p class="text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                Data Analytics, Data Governance, Data Modelling, Ethics &amp; Fairness, Programming &amp; Algorithms, Statistics. Self-studied Deep Learning.
+              </p>
+            </div>
+
+            <div class="lux-card p-6 relative">
+              <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full"
+                    style="background: var(--bg-base); border: 2px solid #808AFF; box-shadow: 0 0 12px #808AFF;"></span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider" style="color: #8EC1DE;">2020 – 2024</span>
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px]"
+                      style="background: rgba(211,211,255,0.10); color: #D3D3FF; border: 1px solid var(--border-mist);">HONOURS</span>
+              </div>
+              <h4 class="text-lg font-bold" style="color: var(--ink-primary);">B.Tech CSE (Honours)</h4>
+              <div class="text-sm font-semibold mb-3" style="color: #8EC1DE;">KL University · India</div>
+              <p class="text-sm leading-relaxed" style="color: var(--ink-secondary);">
+                Machine Learning, Neural Networks, Data Structures, Algorithms, Operating Systems.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CREDENTIALS ===== -->
+  <section id="credentials" class="editorial-section" data-section="credentials" data-index="06" data-label="Credentials" data-icon="fa-award">
+    <div class="section-inner">
+      <div class="reveal-item mb-10">
+        <span class="font-mono text-xs tracking-[0.22em] uppercase block mb-3" style="color: #8EC1DE;">06 // VERIFICATION &amp; IMPACT</span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight" style="color: var(--ink-primary);">
+          Credentials &amp; <span class="four-color-gradient-text">milestones.</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="lux-card p-6 reveal-item">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
+               style="background: rgba(128,138,255,0.15); border: 1px solid var(--border-periwinkle); color: #808AFF;">
+            <i class="fab fa-aws text-lg"></i>
+          </div>
+          <h3 class="text-base font-bold mb-1.5" style="color: var(--ink-primary);">AWS Certified</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+            Validated cloud architecture, deployment workflows, and scalable infrastructure fundamentals.
+          </p>
+        </div>
+
+        <div class="lux-card p-6 reveal-item" style="transition-delay: 80ms;">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
+               style="background: rgba(206,181,255,0.15); border: 1px solid var(--border-lavender); color: #CEB5FF;">
+            <i class="fas fa-bolt text-base"></i>
+          </div>
+          <h3 class="text-base font-bold mb-1.5" style="color: var(--ink-primary);">25% API Latency Gain</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+            Query-level PostgreSQL tuning and indexing delivering measurable production speedups at Sharkify.AI.
+          </p>
+        </div>
+
+        <div class="lux-card p-6 reveal-item" style="transition-delay: 160ms;">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
+               style="background: rgba(142,193,222,0.15); border: 1px solid var(--border-ice); color: #8EC1DE;">
+            <i class="fas fa-shield-halved text-base"></i>
+          </div>
+          <h3 class="text-base font-bold mb-1.5" style="color: var(--ink-primary);">30% Fewer Incidents</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+            Automated test coverage integrated into release pipelines to safeguard production reliability.
+          </p>
+        </div>
+
+        <div class="lux-card p-6 reveal-item" style="transition-delay: 240ms;">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
+               style="background: rgba(128,138,255,0.15); border: 1px solid var(--border-periwinkle); color: #808AFF;">
+            <i class="fas fa-robot text-base"></i>
+          </div>
+          <h3 class="text-base font-bold mb-1.5" style="color: var(--ink-primary);">Applied RAG &amp; LLMs</h3>
+          <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+            End-to-end retrieval systems and AI-powered client web applications shipped to real users.
+          </p>
+        </div>
+      </div>
+
+      <div class="lux-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 reveal-item">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                style="background: rgba(142,193,222,0.15); border: 1px solid var(--border-ice); color: #8EC1DE;">
+            <i class="fas fa-car text-sm"></i>
+          </span>
+          <div>
+            <div class="text-sm font-bold" style="color: var(--ink-primary);">On-site &amp; Hybrid Ready · Dublin &amp; Leixlip</div>
+            <div class="text-xs" style="color: var(--ink-muted);">Based in Dublin with own car — flexible daily commute to Intel Leixlip campus.</div>
+          </div>
+        </div>
+        <span class="font-mono text-[11px] px-3 py-1.5 rounded-full self-start sm:self-center"
+              style="background: rgba(128,138,255,0.15); color: #808AFF; border: 1px solid var(--border-periwinkle);">
+          MSc @ NCI (2025–2026)
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="editorial-section" data-section="contact" data-index="07" data-label="Contact" data-icon="fa-paper-plane">
+    <div class="section-inner">
+      <div class="reveal-item lux-card p-8 sm:p-12 lg:p-14 relative overflow-hidden">
+        <div class="max-w-2xl">
+          <span class="font-mono text-xs tracking-[0.22em] uppercase block mb-4" style="color: #CEB5FF;">07 // INITIATE CONNECTION</span>
+          <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.02] mb-5" style="color: var(--ink-primary);">
+            Let's build something
+            <span class="serif-accent font-normal" style="color: #CEB5FF;">meaningful</span>
+            <span class="four-color-gradient-text">together.</span>
+          </h2>
+          <p class="text-base leading-relaxed mb-8" style="color: var(--ink-secondary);">
+            Open to Software Engineering opportunities and
+            <strong style="color: var(--ink-primary);">Intel Foundry's Software Solutions Engineering Internship</strong>
+            in Dublin / Leixlip. Reach out directly or inspect my repositories.
+          </p>
+
+          <div class="flex flex-wrap gap-3.5 mb-8">
+            <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer"
+               class="btn-lux-primary px-5 py-3 rounded-full font-semibold text-sm inline-flex items-center gap-2.5 transition-all">
+              <i class="fab fa-github text-base"></i>
+              <span>github.com/Surya192003</span>
+            </a>
+
+            <a href="https://nearbyhearts.onrender.com/" target="_blank" rel="noopener noreferrer"
+               class="px-5 py-3 rounded-full font-semibold text-sm inline-flex items-center gap-2.5 transition-all"
+               style="background: var(--bg-elevated); color: var(--ink-primary); border: 1px solid var(--border-mist);">
+              <i class="fas fa-heart text-xs" style="color: #CEB5FF;"></i>
+              <span>NearbyHearts Live</span>
+            </a>
+
+            <a href="https://portfolio-7a8i.onrender.com" target="_blank" rel="noopener noreferrer"
+               class="px-5 py-3 rounded-full font-semibold text-sm inline-flex items-center gap-2.5 transition-all"
+               style="background: var(--bg-elevated); color: var(--ink-primary); border: 1px solid var(--border-mist);">
+              <i class="fas fa-globe text-xs" style="color: #8EC1DE;"></i>
+              <span>Client Work Showcase</span>
+            </a>
+
+            <button type="button" id="copyStatusBtn"
+                    class="px-5 py-3 rounded-full font-mono text-xs inline-flex items-center gap-2 transition-all"
+                    style="background: var(--bg-elevated); color: #CEB5FF; border: 1px solid var(--border-lavender);">
+              <i class="fas fa-copy"></i>
+              <span id="copyStatusText">Copy Candidate Summary</span>
+            </button>
+          </div>
+
+          <div class="pt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px]"
+               style="border-top: 1px solid var(--border-mist); color: var(--ink-muted);">
+            <span>D. SURYA PRANAV VARMA · DUBLIN, IRELAND</span>
+            <span>USE THE RIGHT ROTARY WHEEL OR ↑↓ KEYS TO NAVIGATE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= PROJECT MODAL ================= -->
+<div id="projectModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true"
+     style="background: rgba(7,8,19,0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+  <div class="lux-card max-w-xl w-full p-6 sm:p-8 relative shadow-2xl" style="border-color: var(--border-periwinkle);">
+    <button type="button" id="closeProjectModal" aria-label="Close Preview"
+            class="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center transition-colors"
+            style="background: var(--bg-base); border: 1px solid var(--border-mist); color: var(--ink-secondary);">
+      <i class="fas fa-times text-sm"></i>
+    </button>
+
+    <div class="font-mono text-[11px] uppercase tracking-[0.2em] mb-2" id="modalBadge" style="color: #8EC1DE;">ARCHITECTURE SPEC</div>
+    <h3 class="text-2xl font-extrabold mb-3" id="modalTitle" style="color: var(--ink-primary);">Project Title</h3>
+    <p class="text-sm leading-relaxed mb-5" id="modalDesc" style="color: var(--ink-secondary);"></p>
+
+    <div class="rounded-xl p-4 mb-5" style="background: var(--bg-base); border: 1px solid var(--border-mist);">
+      <div class="font-mono text-[10px] uppercase tracking-wider mb-2" style="color: #CEB5FF;">Pipeline &amp; Implementation Highlights</div>
+      <ul class="space-y-2 text-xs" id="modalBullets" style="color: var(--ink-secondary);"></ul>
+    </div>
+
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-1.5" id="modalTags"></div>
+      <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer"
+         class="btn-lux-primary px-5 py-2.5 rounded-full font-semibold text-xs inline-flex items-center gap-2 shrink-0">
+        <span id="modalLinkLabel">Open Link</span>
+        <i class="fas fa-arrow-up-right-from-square text-[11px]"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- THEME ---------- */
+  const themeBtn = document.getElementById('themeToggleBtn');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeLabel = document.getElementById('themeLabel');
+
+  function syncThemeUi() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (themeIcon) themeIcon.className = isLight ? 'fas fa-sun text-xs' : 'fas fa-moon text-xs';
+    if (themeLabel) themeLabel.textContent = isLight ? 'LIGHT' : 'DARK';
+  }
+  syncThemeUi();
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('spv-theme', next); } catch (e) {}
+      syncThemeUi();
+    });
+  }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e) => {
+      let manual = null;
+      try { manual = localStorage.getItem('spv-theme'); } catch (_) {}
+      if (manual) return;
+      document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+      syncThemeUi();
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+  }
+
+  /* ---------- PARALLAX ---------- */
+  const parallaxLayers = Array.from(document.querySelectorAll('.parallax-layer'));
+  let pointerNormX = 0, pointerNormY = 0;
+
+  function applyParallax() {
+    const scrollY = window.scrollY || 0;
+    parallaxLayers.forEach((layer) => {
+      const speed = parseFloat(layer.dataset.parallaxSpeed || '0.1');
+      const tx = pointerNormX * speed * 140;
+      const ty = pointerNormY * speed * 110 - scrollY * speed * 0.16;
+      layer.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+    });
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    pointerNormX = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+    pointerNormY = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+    applyParallax();
+  }, { passive: true });
+
+  window.addEventListener('scroll', applyParallax, { passive: true });
+  applyParallax();
+
+  /* ---------- DIAL TICKS ---------- */
+  const ticksGroup = document.getElementById('semiWheelTicks');
+  if (ticksGroup) {
+    for (let deg = 0; deg < 360; deg += 15) {
+      const rad = (deg * Math.PI) / 180;
+      const isMajor = deg % 45 === 0;
+      const rOuter = 97, rInner = isMajor ? 89 : 93;
+      const x1 = 104 + rInner * Math.cos(rad);
+      const y1 = 104 + rInner * Math.sin(rad);
+      const x2 = 104 + rOuter * Math.cos(rad);
+      const y2 = 104 + rOuter * Math.sin(rad);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1.toFixed(1));
+      line.setAttribute('y1', y1.toFixed(1));
+      line.setAttribute('x2', x2.toFixed(1));
+      line.setAttribute('y2', y2.toFixed(1));
+      line.setAttribute('stroke', isMajor ? 'rgba(206, 181, 255, 0.65)' : 'rgba(142, 193, 222, 0.35)');
+      line.setAttribute('stroke-width', isMajor ? '1.3' : '0.8');
+      ticksGroup.appendChild(line);
+    }
+  }
+
+  /* ---------- SEMI WHEEL ---------- */
+  const sections = Array.from(document.querySelectorAll('.editorial-section'));
+  const rotor = document.getElementById('semiWheelRotor');
+  const wheelClip = document.getElementById('semiWheelClip');
+  const nodesContainer = document.getElementById('semiWheelNodes');
+  const wheelIndexEl = document.getElementById('wheelIndex');
+  const wheelLabelEl = document.getElementById('wheelLabel');
+  const stageEl = document.getElementById('portfolioStage');
+
+  const total = sections.length;
+  const arcSpan = 132;
+  const stepDeg = total > 1 ? arcSpan / (total - 1) : 0;
+
+  let activeIdx = 0;
+  let currentRot = 0;
+  let blurDecayTimer = null;
+  let isManualLock = false;
+  let manualLockTimer = null;
+
+  function isMobileSemi() { return window.innerWidth <= 860; }
+  function getFocalAngle() { return isMobileSemi() ? 270 : 180; }
+  function getArcRadius() { return isMobileSemi() ? 55 : 76; }
+
+  function applyRotationalBlur(velocityDeg) {
+    if (!rotor) return;
+    const speed = Math.min(4.2, Math.abs(velocityDeg) * 0.085);
+    rotor.style.filter = speed > 0.15 ? `blur(${speed.toFixed(2)}px)` : 'blur(0px)';
+    clearTimeout(blurDecayTimer);
+    blurDecayTimer = setTimeout(() => { rotor.style.filter = 'blur(0px)'; }, 260);
+  }
+
+  function applyPageStageAdjustment(rotDeltaDeg, secIdx) {
+    if (!stageEl) return;
+    const tiltDeg = Math.max(-1.6, Math.min(1.6, -rotDeltaDeg * 0.022));
+    const shiftX = Math.max(-8, Math.min(8, -rotDeltaDeg * 0.12));
+    const shiftY = (secIdx - (total - 1) / 2) * -1.4;
+    stageEl.classList.add('is-pivoting');
+    stageEl.style.transform = `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotate(${tiltDeg.toFixed(3)}deg) scale(0.996)`;
+    stageEl.style.filter = Math.abs(rotDeltaDeg) > 12 ? 'blur(0.45px)' : 'blur(0px)';
+
+    clearTimeout(stageEl._settleTimer);
+    stageEl._settleTimer = setTimeout(() => {
+      stageEl.classList.remove('is-pivoting');
+      stageEl.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg) scale(1)';
+      stageEl.style.filter = 'blur(0px)';
+    }, 420);
+  }
+
+  const nodeItems = sections.map((sec, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'semi-wheel-node';
+    btn.setAttribute('aria-label', `Jump to ${sec.dataset.label}`);
+    btn.setAttribute('title', `${sec.dataset.index} · ${sec.dataset.label}`);
+
+    const upright = document.createElement('span');
+    upright.className = 'semi-wheel-node-upright';
+    upright.innerHTML = `<i class="fas ${sec.dataset.icon} text-[10px]"></i><span class="font-mono text-[7px] font-bold mt-0.5">${sec.dataset.index}</span>`;
+    btn.appendChild(upright);
+
+    btn.addEventListener('click', (e) => { e.stopPropagation(); goToSection(idx); });
+
+    nodesContainer.appendChild(btn);
+    const relAngle = -arcSpan / 2 + idx * stepDeg;
+    return { btn, upright, relAngle };
+  });
+
+  function layoutNodes() {
+    const r = getArcRadius();
+    nodeItems.forEach((item) => {
+      const rad = (item.relAngle * Math.PI) / 180;
+      const x = Math.cos(rad) * r;
+      const y = Math.sin(rad) * r;
+      item.btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    });
+  }
+
+
+function syncWheelAndStage(targetIdx, instant) {
+  activeIdx = targetIdx;
+  const activeRel = nodeItems[activeIdx] ? nodeItems[activeIdx].relAngle : 0;
+  currentRot = getFocalAngle() - activeRel;
+
+  rotor.style.transition = instant ? 'none' : '';
+  rotor.style.transform = `rotate(${currentRot.toFixed(2)}deg)`;
+  nodeItems.forEach((item, i) => {
+    item.upright.style.transform = `rotate(${(-currentRot).toFixed(2)}deg)`;
+    item.btn.classList.toggle('active', i === activeIdx);
+  });
+
+  const sec = sections[activeIdx];
+  if (sec && wheelIndexEl && wheelLabelEl) {
+    wheelIndexEl.textContent = `${sec.dataset.index} / 0${total}`;
+    wheelLabelEl.textContent = sec.dataset.label;
+  }
+}
+
+/* ---------- PAGE SPIN TRANSITION ---------- */
+const htmlEl = document.documentElement;
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BLUR_MS = 380, SPIN_MS = 1700, HOLD_MS = 160, UNBLUR_MS = 180, POP_STAGGER = 90, POP_MS = 950;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let isTransitioning = false, pendingIdx = null;
+
+function getPopTargets(sec) {
+  const out = [];
+  Array.from(sec.querySelector('.section-inner').children).forEach((child) => {
+    if (child.classList.contains('grid') && !child.classList.contains('reveal-item')) out.push(...child.children);
+    else out.push(child);
+  });
+  return out;
+}
+
+function spinPage(dir) {
+  return new Promise((resolve) => {
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min(1, (now - start) / SPIN_MS);
+      const eased = 1 - Math.pow(1 - t, 4);            // fast, then gradually slower, then a dead stop
+      const angle = dir * 360 * eased;                  // one full turn, so it lands exactly upright
+      const scale = 1 - 0.07 * Math.sin(Math.PI * eased);
+      stageEl.style.transform = `rotate(${angle.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+      if (t < 1) requestAnimationFrame(frame);
+      else { stageEl.style.transform = 'none'; resolve(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+async function runPageTransition(idx, dir) {
+  isTransitioning = true;
+  const sec = sections[idx];
+  const targets = getPopTargets(sec);
+
+  // 1. BLUR the page (content of the target section is held back)
+  targets.forEach((el) => el.classList.add('pop-hidden'));
+  htmlEl.classList.add('is-transitioning');
+  document.body.classList.add('is-blurred');
+  await sleep(BLUR_MS);
+
+  // 2. ROTATE around the viewport centre; scroll jump is hidden under the blur
+  window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+  stageEl.style.transformOrigin = `${window.innerWidth / 2}px ${window.scrollY + window.innerHeight / 2}px`;
+
+  // 3. SLOW DOWN and fully STOP
+  await spinPage(dir);
+  await sleep(HOLD_MS);
+
+  // 4. Clear the blur, then 5. POP the content in
+  document.body.classList.remove('is-blurred');
+  await sleep(UNBLUR_MS);
+  targets.forEach((el, i) => {
+    el.style.setProperty('--pop-delay', `${i * POP_STAGGER}ms`);
+    el.classList.remove('pop-hidden');
+    el.classList.add('is-popping', 'is-visible');
+  });
+  await sleep(POP_MS + targets.length * POP_STAGGER);
+
+  targets.forEach((el) => { el.classList.remove('is-popping'); el.style.removeProperty('--pop-delay'); });
+  htmlEl.classList.remove('is-transitioning');
+  stageEl.style.transformOrigin = '';
+}
+
+function goToSection(idx) {
+  const clamped = Math.max(0, Math.min(total - 1, idx));
+  if (isTransitioning) { pendingIdx = clamped; return; }
+
+  const prev = activeIdx;
+  syncWheelAndStage(clamped, false);   // wheel turns crisply, never blurred
+  if (clamped === prev) return;
+
+  isManualLock = true;
+  clearTimeout(manualLockTimer);
+
+  if (reduceMotion) {
+    sections[clamped].scrollIntoView({ behavior: 'auto', block: 'start' });
+    manualLockTimer = setTimeout(() => { isManualLock = false; }, 300);
+    return;
+  }
+
+  runPageTransition(clamped, clamped > prev ? 1 : -1).finally(() => {
+    isTransitioning = false;
+    manualLockTimer = setTimeout(() => { isManualLock = false; }, 200);
+    if (pendingIdx !== null) {
+      const n = pendingIdx; pendingIdx = null;
+      if (n !== activeIdx) goToSection(n);
+    }
+  });
+}
+  const secObserver = new IntersectionObserver(
+    (entries) => {
+      if (isManualLock) return;
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const idx = sections.indexOf(entry.target);
+          if (idx !== -1 && idx !== activeIdx) syncWheelAndStage(idx, false);
+        }
       });
+    },
+    { rootMargin: '-36% 0px -36% 0px', threshold: 0.05 }
+  );
+  sections.forEach((s) => secObserver.observe(s));
 
-      function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+  let wheelGate = 0;
+  wheelClip.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now - wheelGate < 240) return;
+    wheelGate = now;
+    goToSection(activeIdx + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
 
-      closeModalBtn.addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
+  let isSpinning = false, pointerStartDeg = 0, rotAtStart = 0, lastLiveRot = 0, didSpin = false;
+
+  function getWheelCenter() {
+    const rect = wheelClip.getBoundingClientRect();
+    if (isMobileSemi()) return { cx: rect.left + rect.width / 2, cy: rect.bottom };
+    return { cx: rect.right, cy: rect.top + rect.height / 2 };
+  }
+
+  function getAngleFromCenter(cx, cy) {
+    const c = getWheelCenter();
+    return (Math.atan2(cy - c.cy, cx - c.cx) * 180) / Math.PI;
+  }
+
+  wheelClip.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.semi-wheel-node')) return;
+    isSpinning = true; didSpin = false;
+    pointerStartDeg = getAngleFromCenter(e.clientX, e.clientY);
+    rotAtStart = currentRot;
+    lastLiveRot = currentRot;
+    rotor.classList.add('is-dragging');
+    wheelClip.setPointerCapture(e.pointerId);
+  });
+
+  wheelClip.addEventListener('pointermove', (e) => {
+    if (!isSpinning) return;
+    const nowDeg = getAngleFromCenter(e.clientX, e.clientY);
+    const diff = nowDeg - pointerStartDeg;
+    if (Math.abs(diff) > 2.5) didSpin = true;
+
+    const nextRot = rotAtStart + diff;
+    const stepVel = nextRot - lastLiveRot;
+    lastLiveRot = nextRot;
+    currentRot = nextRot;
+
+    rotor.style.transform = `rotate(${currentRot.toFixed(2)}deg)`;
+    nodeItems.forEach((item) => {
+      item.upright.style.transform = `rotate(${(-currentRot).toFixed(2)}deg)`;
+    });
+
+
+
+    const focal = getFocalAngle();
+    let bestIdx = activeIdx, bestDist = Infinity;
+    nodeItems.forEach((item, idx) => {
+      const worldAngle = ((item.relAngle + currentRot) % 360 + 360) % 360;
+      const dist = Math.abs(((worldAngle - focal + 540) % 360) - 180);
+      if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
+    });
+    const sec = sections[bestIdx];
+    if (sec) {
+      wheelIndexEl.textContent = `${sec.dataset.index} / 0${total}`;
+      wheelLabelEl.textContent = sec.dataset.label;
+    }
+  });
+
+  function finishSpin(e) {
+    if (!isSpinning) return;
+    isSpinning = false;
+    rotor.classList.remove('is-dragging');
+    try { wheelClip.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (didSpin) {
+      const focal = getFocalAngle();
+      let bestIdx = activeIdx, bestDist = Infinity;
+      nodeItems.forEach((item, idx) => {
+        const worldAngle = ((item.relAngle + currentRot) % 360 + 360) % 360;
+        const dist = Math.abs(((worldAngle - focal + 540) % 360) - 180);
+        if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
       });
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-      });
+      goToSection(bestIdx);
+    }
+  }
+  wheelClip.addEventListener('pointerup', finishSpin);
+  wheelClip.addEventListener('pointercancel', finishSpin);
 
-      /* -------------------------------------------------------------------
-         6. SCROLL-TRIGGERED REVEALS & CLIPBOARD COPY
-         ------------------------------------------------------------------- */
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.12 }
-      );
-      document.querySelectorAll('.reveal-item').forEach((el) => revealObserver.observe(el));
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goToSection(activeIdx + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goToSection(activeIdx - 1); }
+  });
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+  a.addEventListener('click', (e) => {
+    const idx = sections.findIndex((s) => s.id === a.getAttribute('href').slice(1));
+    if (idx === -1) return;
+    e.preventDefault();
+    goToSection(idx);
+  });
+});
 
-      const copyBtn = document.getElementById('copyStatusBtn');
-      const copyText = document.getElementById('copyStatusText');
-      if (copyBtn) {
-        copyBtn.addEventListener('click', () => {
-          const summary =
-            'D. Surya Pranav Varma — Software Engineer (AI & Full-Stack) | MSc Open Data Practice @ NCI | AWS Certified | Dublin / Own Car to Leixlip | GitHub: https://github.com/Surya192003';
-          const tempInput = document.createElement('textarea');
-          tempInput.value = summary;
-          document.body.appendChild(tempInput);
-          tempInput.select();
-          try {
-            document.execCommand('copy');
-            copyText.textContent = 'Copied to Clipboard ✓';
-            setTimeout(() => {
-              copyText.textContent = 'Copy Candidate Summary';
-            }, 2400);
-          } catch (_) {}
-          document.body.removeChild(tempInput);
-        });
+  /* ---------- SCHEMATIC ---------- */
+  const schematicMessages = {
+    ingest: 'INGEST — Parses PDFs, emails, and operational notes into clean semantic chunks.',
+    api: 'SERVICES — FastAPI & Node.js REST backends with 25% faster PostgreSQL query execution.',
+    rag: 'CORE ENGINE — Python Retrieval-Augmented Generation with iterative user feedback loops.',
+    ui: 'CLIENT UI — Responsive Angular & React interfaces engineered for clarity and speed.',
+    ops: 'DEPLOY — AWS & GitHub Actions CI/CD with automated testing (-30% incidents).',
+  };
+  const readout = document.getElementById('schematicReadout');
+  document.querySelectorAll('.pipeline-node').forEach((node) => {
+    node.addEventListener('click', () => {
+      const key = node.dataset.node;
+      if (readout && schematicMessages[key]) {
+        readout.textContent = schematicMessages[key];
+        readout.style.color = '#CEB5FF';
       }
-    })();
-  </script>
+    });
+  });
+
+  /* ---------- REVEAL ---------- */
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  document.querySelectorAll('.reveal-item').forEach((el) => revealObserver.observe(el));
+
+  /* ---------- PROJECT MODAL ---------- */
+  const projectSpecs = {
+    rag: {
+      badge: '01 · PYTHON · RAG PIPELINE',
+      title: 'RAG Chatbot',
+      desc: 'Retrieval-augmented chatbot built in Python that ingests multi-format documents (PDFs, emails, notes) and synthesises grounded natural-language responses with continuous feedback refinement.',
+      bullets: [
+        'Document ingestion & chunking pipeline supporting PDFs, emails, and plain-text notes.',
+        'Semantic retrieval layer surfacing relevant context before LLM synthesis.',
+        'Built-in user feedback loop so answer relevance improves across iterations.',
+      ],
+      tags: ['Python', 'RAG', 'LLMs'],
+      link: 'https://github.com/Surya192003',
+      linkLabel: 'View on GitHub',
+    },
+    nearby: {
+      badge: '02 · REAL-TIME FULL-STACK',
+      title: 'NearbyHearts',
+      desc: 'Live web application recreating the classic photo-booth experience inside a video call — turning synchronized snapshots into a shareable photobooth strip.',
+      bullets: [
+        'Real-time synchronization layer powered by a Node.js backend.',
+        'Captures live video-call frames and composes them into a multi-frame photobooth strip.',
+        'Deployed and live in production on Render.',
+      ],
+      tags: ['Node.js', 'Real-time', 'Render'],
+      link: 'https://nearbyhearts.onrender.com/',
+      linkLabel: 'Launch Demo',
+    },
+    clientweb: {
+      badge: '03 · FREELANCE AI DELIVERY',
+      title: 'AI-Generated Client Websites',
+      desc: 'End-to-end freelance delivery of AI-generated, personalised web applications for real clients — spanning LLM content generation, rapid prototyping, deployment, and post-launch support.',
+      bullets: [
+        'Automated LLM copy & content generation tailored to each client.',
+        'Full-stack prototyping, responsive UI implementation, and cloud deployment.',
+        'Ongoing post-launch iteration and maintenance for live client sites.',
+      ],
+      tags: ['AI content', 'Full-stack', 'Freelance'],
+      link: 'https://portfolio-7a8i.onrender.com',
+      linkLabel: 'Live Showcase',
+    },
+  };
+
+  const modal = document.getElementById('projectModal');
+  const closeBtn = document.getElementById('closeProjectModal');
+
+  document.querySelectorAll('[data-preview-project]').forEach((trigger) => {
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const spec = projectSpecs[trigger.dataset.previewProject];
+      if (!spec) return;
+      document.getElementById('modalBadge').textContent = spec.badge;
+      document.getElementById('modalTitle').textContent = spec.title;
+      document.getElementById('modalDesc').textContent = spec.desc;
+      document.getElementById('modalBullets').innerHTML =
+        spec.bullets.map((b) => `<li class="flex items-start gap-2"><span style="color:#CEB5FF;">▹</span><span>${b}</span></li>`).join('');
+      document.getElementById('modalTags').innerHTML =
+        spec.tags.map((t) => `<span class="px-2.5 py-1 rounded-md font-mono text-[11px]" style="background:var(--bg-base); color:var(--ink-secondary); border:1px solid var(--border-mist);">${t}</span>`).join('');
+      const link = document.getElementById('modalLink');
+      link.href = spec.link;
+      document.getElementById('modalLinkLabel').textContent = spec.linkLabel;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+  });
+
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+  });
+
+  /* ---------- COPY ---------- */
+  const copyBtn = document.getElementById('copyStatusBtn');
+  const copyText = document.getElementById('copyStatusText');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const summary = 'D. Surya Pranav Varma — Software Engineer (AI & Full-Stack) | MSc Open Data Practice @ NCI | AWS Certified | Dublin / Own Car to Leixlip | GitHub: https://github.com/Surya192003';
+      const tmp = document.createElement('textarea');
+      tmp.value = summary;
+      document.body.appendChild(tmp);
+      tmp.select();
+      try {
+        document.execCommand('copy');
+        copyText.textContent = 'Copied ✓';
+        setTimeout(() => { copyText.textContent = 'Copy Candidate Summary'; }, 2200);
+      } catch (_) {}
+      document.body.removeChild(tmp);
+    });
+  }
+})();
+</script>
 </body>
 </html>
