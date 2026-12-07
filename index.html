@@ -98,7 +98,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 
     html, body {
       background-color: var(--bg-base);
@@ -108,6 +108,9 @@
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.45s ease, color 0.45s ease;
     }
+
+    html.is-transitioning,
+    html.is-transitioning body { overflow: hidden !important; }
 
     /* ================= MULTI-LAYER PARALLAX BACKDROP ================= */
     .lux-backdrop {
@@ -179,19 +182,39 @@
         0 0 120px rgba(142, 193, 222, 0.10);
     }
 
+    /* ================= PAGE ROOT (the one wrapper that spins) ================= */
+    #pageRoot.is-frozen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      z-index: 1;
+      transform-origin: 50% 50%;
+      will-change: transform, filter;
+    }
+
     /* ================= STAGE SHELL ================= */
     .stage-shell {
       position: relative;
       z-index: 10;
       padding-right: calc(var(--wheel-r) + 92px);
       padding-left: clamp(22px, 5.5vw, 88px);
-      transform-origin: 68% 50%;
-      will-change: transform, filter;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
     }
 
-    .stage-shell.is-pivoting {
-      transition: transform 0.14s ease-out, filter 0.14s ease-out;
+    /* Content is dimmed (never hidden) while the page spins, then pops */
+    body.is-holding .pop-target {
+      opacity: 0.35 !important;
+      scale: 0.92;
+      transition: opacity 0.4s ease, scale 0.4s ease !important;
+    }
+    @keyframes popIn {
+      0%   { opacity: 0.35; scale: 0.92; }
+      55%  { opacity: 1;    scale: 1.035; }
+      100% { opacity: 1;    scale: 1; }
+    }
+    .pop-target.is-popping {
+      animation: popIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--pop-delay, 0ms) backwards;
+      transition: none !important;
     }
 
     .editorial-section {
@@ -273,7 +296,7 @@
       box-shadow: 0 16px 36px -8px rgba(206, 181, 255, 0.65);
     }
 
-    /* ================= EXACT SEMI-CIRCULAR RIGHT-EDGE WHEEL ================= */
+    /* ================= SEMI-CIRCULAR RIGHT-EDGE WHEEL ================= */
     .semi-wheel-anchor {
       position: fixed;
       right: 0;
@@ -336,11 +359,11 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      will-change: transform, filter;
-      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+      will-change: transform;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .semi-wheel-rotor.is-dragging {
-      transition: filter 0.12s ease;
+      transition: none;
     }
 
     .semi-wheel-svg {
@@ -424,7 +447,6 @@
         padding-left: 18px;
         padding-right: 18px;
         padding-bottom: 132px;
-        transform-origin: 50% 65%;
       }
 
       .semi-wheel-anchor {
@@ -493,12 +515,37 @@
         transition-duration: 0.01ms !important;
       }
       .reveal-item { opacity: 1; transform: none; }
-      .stage-shell { transform: none !important; filter: none !important; }
-      .semi-wheel-rotor { filter: none !important; }
     }
   </style>
 </head>
 <body>
+
+<!-- ================= SEMI-CIRCULAR WHEEL (outside the spinning wrapper, always sharp) ================= -->
+<aside class="semi-wheel-anchor" id="semiWheelAnchor" aria-label="Section Navigation">
+  <div class="semi-wheel-readout" id="semiWheelReadout">
+    <div class="font-mono text-[10px] tracking-[0.18em]" id="wheelIndex" style="color: #8EC1DE;">01 / 07</div>
+    <div class="text-xs font-extrabold uppercase tracking-wider" id="wheelLabel" style="color: #CEB5FF;">Home</div>
+    <div class="hidden sm:block font-mono text-[9px] mt-0.5" style="color: var(--ink-muted);">SPIN · SCROLL · CLICK</div>
+  </div>
+
+  <div class="semi-wheel-clip" id="semiWheelClip" role="navigation" aria-label="Portfolio Sections">
+    <div class="semi-wheel-notch" aria-hidden="true"></div>
+    <div class="semi-wheel-circle">
+      <div class="semi-wheel-rotor" id="semiWheelRotor">
+        <svg class="semi-wheel-svg" viewBox="0 0 208 208" aria-hidden="true">
+          <circle cx="104" cy="104" r="98" fill="none" stroke="rgba(211,211,255,0.25)" stroke-width="1" stroke-dasharray="3 4" />
+          <circle cx="104" cy="104" r="76" fill="none" stroke="rgba(128,138,255,0.45)" stroke-width="1.2" />
+          <circle cx="104" cy="104" r="42" fill="none" stroke="rgba(142,193,222,0.42)" stroke-width="1" stroke-dasharray="2 4" />
+          <g id="semiWheelTicks"></g>
+        </svg>
+        <div id="semiWheelNodes"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ================= PAGE ROOT: the single parent that blurs + spins ================= -->
+<div id="pageRoot">
 
 <!-- ================= MULTI-LAYER PARALLAX ================= -->
 <div class="lux-backdrop" aria-hidden="true">
@@ -541,30 +588,6 @@
     </a>
   </div>
 </header>
-
-<!-- ================= SEMI-CIRCULAR WHEEL ================= -->
-<aside class="semi-wheel-anchor" id="semiWheelAnchor" aria-label="Section Navigation">
-  <div class="semi-wheel-readout" id="semiWheelReadout">
-    <div class="font-mono text-[10px] tracking-[0.18em]" id="wheelIndex" style="color: #8EC1DE;">01 / 07</div>
-    <div class="text-xs font-extrabold uppercase tracking-wider" id="wheelLabel" style="color: #CEB5FF;">Home</div>
-    <div class="hidden sm:block font-mono text-[9px] mt-0.5" style="color: var(--ink-muted);">SPIN · SCROLL · CLICK</div>
-  </div>
-
-  <div class="semi-wheel-clip" id="semiWheelClip" role="navigation" aria-label="Portfolio Sections">
-    <div class="semi-wheel-notch" aria-hidden="true"></div>
-    <div class="semi-wheel-circle">
-      <div class="semi-wheel-rotor" id="semiWheelRotor">
-        <svg class="semi-wheel-svg" viewBox="0 0 208 208" aria-hidden="true">
-          <circle cx="104" cy="104" r="98" fill="none" stroke="rgba(211,211,255,0.25)" stroke-width="1" stroke-dasharray="3 4" />
-          <circle cx="104" cy="104" r="76" fill="none" stroke="rgba(128,138,255,0.45)" stroke-width="1.2" />
-          <circle cx="104" cy="104" r="42" fill="none" stroke="rgba(142,193,222,0.42)" stroke-width="1" stroke-dasharray="2 4" />
-          <g id="semiWheelTicks"></g>
-        </svg>
-        <div id="semiWheelNodes"></div>
-      </div>
-    </div>
-  </div>
-</aside>
 
 <!-- ================= MAIN STAGE ================= -->
 <main class="stage-shell" id="portfolioStage">
@@ -1318,6 +1341,8 @@
   </section>
 </main>
 
+</div><!-- /#pageRoot -->
+
 <!-- ================= PROJECT MODAL ================= -->
 <div id="projectModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true"
      style="background: rgba(7,8,19,0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
@@ -1447,38 +1472,12 @@
 
   let activeIdx = 0;
   let currentRot = 0;
-  let blurDecayTimer = null;
   let isManualLock = false;
   let manualLockTimer = null;
 
   function isMobileSemi() { return window.innerWidth <= 860; }
   function getFocalAngle() { return isMobileSemi() ? 270 : 180; }
   function getArcRadius() { return isMobileSemi() ? 55 : 76; }
-
-  function applyRotationalBlur(velocityDeg) {
-    if (!rotor) return;
-    const speed = Math.min(4.2, Math.abs(velocityDeg) * 0.085);
-    rotor.style.filter = speed > 0.15 ? `blur(${speed.toFixed(2)}px)` : 'blur(0px)';
-    clearTimeout(blurDecayTimer);
-    blurDecayTimer = setTimeout(() => { rotor.style.filter = 'blur(0px)'; }, 260);
-  }
-
-  function applyPageStageAdjustment(rotDeltaDeg, secIdx) {
-    if (!stageEl) return;
-    const tiltDeg = Math.max(-1.6, Math.min(1.6, -rotDeltaDeg * 0.022));
-    const shiftX = Math.max(-8, Math.min(8, -rotDeltaDeg * 0.12));
-    const shiftY = (secIdx - (total - 1) / 2) * -1.4;
-    stageEl.classList.add('is-pivoting');
-    stageEl.style.transform = `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotate(${tiltDeg.toFixed(3)}deg) scale(0.996)`;
-    stageEl.style.filter = Math.abs(rotDeltaDeg) > 12 ? 'blur(0.45px)' : 'blur(0px)';
-
-    clearTimeout(stageEl._settleTimer);
-    stageEl._settleTimer = setTimeout(() => {
-      stageEl.classList.remove('is-pivoting');
-      stageEl.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg) scale(1)';
-      stageEl.style.filter = 'blur(0px)';
-    }, 420);
-  }
 
   const nodeItems = sections.map((sec, idx) => {
     const btn = document.createElement('button');
@@ -1510,26 +1509,16 @@
   }
 
   function syncWheelAndStage(targetIdx, instant) {
-    const prevRot = currentRot;
     activeIdx = targetIdx;
     const activeRel = nodeItems[activeIdx] ? nodeItems[activeIdx].relAngle : 0;
-    const nextRot = getFocalAngle() - activeRel;
-    const delta = nextRot - prevRot;
-    currentRot = nextRot;
+    currentRot = getFocalAngle() - activeRel;
 
-    if (instant) rotor.style.transition = 'none';
-    else rotor.style.transition = '';
-
+    rotor.style.transition = instant ? 'none' : '';
     rotor.style.transform = `rotate(${currentRot.toFixed(2)}deg)`;
     nodeItems.forEach((item, i) => {
       item.upright.style.transform = `rotate(${(-currentRot).toFixed(2)}deg)`;
       item.btn.classList.toggle('active', i === activeIdx);
     });
-
-    if (!instant) {
-      applyRotationalBlur(delta);
-      applyPageStageAdjustment(delta, activeIdx);
-    }
 
     const sec = sections[activeIdx];
     if (sec && wheelIndexEl && wheelLabelEl) {
@@ -1538,13 +1527,147 @@
     }
   }
 
+  /* ================= WHOLE-PAGE SPIN TRANSITION ================= */
+  const htmlEl = document.documentElement;
+  const rootEl = document.getElementById('pageRoot');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T = { blurIn: 450, spin: 2600, hold: 180, blurOut: 520, stagger: 70, pop: 850 };
+  const SPIN_DEG = 720;                       // keep a multiple of 360 so the page lands upright
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let isTransitioning = false, pendingIdx = null;
+
+  // Top-level blocks that pop in (cards and reveal blocks, no nested duplicates)
+  const popTargets = Array.from(document.querySelectorAll('.reveal-item, .lux-card'))
+    .filter((el) => rootEl.contains(el) && !el.parentElement.closest('.reveal-item, .lux-card'));
+  popTargets.forEach((el) => el.classList.add('pop-target'));
+
+  // Velocity ramps up smoothly, then decays cubically to exactly zero (a true stop)
+  const ACC = 0.2, NORM = ACC / 2 + (1 - ACC) / 4;
+  function spinPos(t) {
+    if (t < ACC) return (t * t / (2 * ACC)) / NORM;
+    const u = (1 - t) / (1 - ACC);
+    return (ACC / 2 + ((1 - ACC) / 4) * (1 - u * u * u * u)) / NORM;
+  }
+  function spinVel(t) {
+    if (t < ACC) return t / ACC;
+    const u = (1 - t) / (1 - ACC);
+    return u * u * u;
+  }
+  // Scale that keeps the rotated viewport rectangle fully on screen at any angle
+  function fitScale(deg, W, H) {
+    const r = (deg * Math.PI) / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+    return Math.min(W / (W * c + H * s), H / (W * s + H * c));
+  }
+
+  function spinPage(dir, W, H, onHalf) {
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      let swapped = false;
+      rootEl.style.transition = 'none';
+      (function frame(now) {
+        const t = Math.min(1, (now - t0) / T.spin);
+        const p = spinPos(t);
+        const ang = dir * SPIN_DEG * p;
+        const sc = fitScale(ang, W, H) * (1 - 0.05 * Math.sin(Math.PI * p));
+        rootEl.style.transform = `rotate(${ang.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
+        rootEl.style.filter = `blur(${(4 + 8 * spinVel(t)).toFixed(2)}px)`;
+        if (!swapped && p >= 0.5) { swapped = true; onHalf(); }
+        if (t < 1) requestAnimationFrame(frame);
+        else { rootEl.style.transform = 'none'; resolve(); }   // 720° equals 0°, so no visual jump
+      })(t0);
+    });
+  }
+
+  function unfreezePage(scrollTarget) {
+    rootEl.style.filter = '';
+    rootEl.style.transform = '';
+    rootEl.style.transition = '';
+    rootEl.classList.remove('is-frozen');
+    rootEl.style.width = rootEl.style.height = '';
+    stageEl.style.transform = '';
+    document.body.style.minHeight = '';
+    htmlEl.classList.remove('is-transitioning');
+    if (scrollTarget != null) window.scrollTo({ top: scrollTarget, behavior: 'instant' });
+  }
+
+  async function runPageTransition(idx, dir) {
+    const W = htmlEl.clientWidth, H = window.innerHeight;
+    const y0 = window.scrollY;
+    const target = Math.min(sections[idx].offsetTop, Math.max(0, stageEl.offsetHeight - H));
+    try {
+      // Freeze the whole page into one viewport-sized box showing everything as-is
+      document.querySelectorAll('.reveal-item').forEach((el) => el.classList.add('is-visible'));
+      document.body.style.minHeight = htmlEl.scrollHeight + 'px';
+      htmlEl.classList.add('is-transitioning');
+      rootEl.style.width = W + 'px';
+      rootEl.style.height = H + 'px';
+      rootEl.classList.add('is-frozen');
+      stageEl.style.transform = `translate3d(0, ${-y0}px, 0)`;
+
+      // 1. Entire page blurs
+      document.body.classList.add('is-holding');
+      rootEl.style.transition = 'filter 0.45s ease';
+      rootEl.style.filter = 'blur(4px)';
+      await sleep(T.blurIn);
+
+      // 2-4. Spins as one unit, gradually slows, comes to a complete stop
+      await spinPage(dir, W, H, () => {
+        stageEl.style.transform = `translate3d(0, ${-target}px, 0)`;   // swap hidden mid-spin
+      });
+      await sleep(T.hold);
+
+      // 5. Blur disappears (page is fully still)
+      rootEl.style.transition = `filter ${T.blurOut}ms ease`;
+      rootEl.style.filter = 'blur(0px)';
+      await sleep(T.blurOut);
+      unfreezePage(target);
+
+      // 6. Everything pops into view, staggered top-to-bottom, left-to-right
+      const items = popTargets
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter((o) => o.r.bottom > 0 && o.r.top < H)
+        .sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left);
+      items.forEach((o, i) => {
+        o.el.style.setProperty('--pop-delay', Math.min(i * T.stagger, 600) + 'ms');
+        o.el.classList.add('is-popping');
+      });
+      document.body.classList.remove('is-holding');
+      await sleep(600 + T.pop + 50);
+      items.forEach((o) => { o.el.classList.remove('is-popping'); o.el.style.removeProperty('--pop-delay'); });
+    } finally {
+      document.body.classList.remove('is-holding');
+      if (rootEl.classList.contains('is-frozen')) unfreezePage(target);
+    }
+  }
+
   function goToSection(idx) {
     const clamped = Math.max(0, Math.min(total - 1, idx));
+    if (isTransitioning) { pendingIdx = clamped; return; }
+
+    const prev = activeIdx;
+    syncWheelAndStage(clamped, false);          // the wheel turns normally and is never filtered
+    if (clamped === prev) return;
+
     isManualLock = true;
     clearTimeout(manualLockTimer);
-    syncWheelAndStage(clamped, false);
-    sections[clamped].scrollIntoView({ behavior: 'smooth', block: 'start' });
-    manualLockTimer = setTimeout(() => { isManualLock = false; }, 850);
+
+    if (reduceMotion) {
+      sections[clamped].scrollIntoView({ behavior: 'auto', block: 'start' });
+      manualLockTimer = setTimeout(() => { isManualLock = false; }, 300);
+      return;
+    }
+
+    isTransitioning = true;
+    runPageTransition(clamped, clamped > prev ? 1 : -1)
+      .catch(console.error)
+      .finally(() => {
+        isTransitioning = false;
+        manualLockTimer = setTimeout(() => { isManualLock = false; }, 250);
+        if (pendingIdx !== null) {
+          const n = pendingIdx; pendingIdx = null;
+          if (n !== activeIdx) goToSection(n);
+        }
+      });
   }
 
   layoutNodes();
@@ -1557,7 +1680,7 @@
 
   const secObserver = new IntersectionObserver(
     (entries) => {
-      if (isManualLock) return;
+      if (isManualLock || isTransitioning) return;
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const idx = sections.indexOf(entry.target);
@@ -1578,7 +1701,7 @@
     goToSection(activeIdx + (e.deltaY > 0 ? 1 : -1));
   }, { passive: false });
 
-  let isSpinning = false, pointerStartDeg = 0, rotAtStart = 0, lastLiveRot = 0, didSpin = false;
+  let isSpinning = false, pointerStartDeg = 0, rotAtStart = 0, didSpin = false;
 
   function getWheelCenter() {
     const rect = wheelClip.getBoundingClientRect();
@@ -1596,7 +1719,6 @@
     isSpinning = true; didSpin = false;
     pointerStartDeg = getAngleFromCenter(e.clientX, e.clientY);
     rotAtStart = currentRot;
-    lastLiveRot = currentRot;
     rotor.classList.add('is-dragging');
     wheelClip.setPointerCapture(e.pointerId);
   });
@@ -1607,18 +1729,12 @@
     const diff = nowDeg - pointerStartDeg;
     if (Math.abs(diff) > 2.5) didSpin = true;
 
-    const nextRot = rotAtStart + diff;
-    const stepVel = nextRot - lastLiveRot;
-    lastLiveRot = nextRot;
-    currentRot = nextRot;
+    currentRot = rotAtStart + diff;
 
     rotor.style.transform = `rotate(${currentRot.toFixed(2)}deg)`;
     nodeItems.forEach((item) => {
       item.upright.style.transform = `rotate(${(-currentRot).toFixed(2)}deg)`;
     });
-
-    applyRotationalBlur(stepVel * 3.2);
-    applyPageStageAdjustment(stepVel * 2.4, activeIdx);
 
     const focal = getFocalAngle();
     let bestIdx = activeIdx, bestDist = Infinity;
@@ -1648,7 +1764,8 @@
         const dist = Math.abs(((worldAngle - focal + 540) % 360) - 180);
         if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
       });
-      goToSection(bestIdx);
+      if (bestIdx === activeIdx) syncWheelAndStage(activeIdx, false);   // snap the wheel back
+      else goToSection(bestIdx);
     }
   }
   wheelClip.addEventListener('pointerup', finishSpin);
@@ -1658,6 +1775,16 @@
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
     if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goToSection(activeIdx + 1); }
     else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goToSection(activeIdx - 1); }
+  });
+
+  // In-page links (logo, hero buttons) use the same whole-page transition
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const i = sections.findIndex((s) => s.id === a.getAttribute('href').slice(1));
+      if (i === -1) return;
+      e.preventDefault();
+      goToSection(i);
+    });
   });
 
   /* ---------- SCHEMATIC ---------- */
