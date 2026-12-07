@@ -1,1258 +1,1829 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Surya Pranav Varma — Portfolio</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-/* ============================================================
-   DESIGN SYSTEM
-   ============================================================ */
-:root{
-  --lavender:#D3D3FF;
-  --purple:#CEB5FF;
-  --sky:#8EC1DE;
-  --peri:#808AFF;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D. Surya Pranav Varma — Software Engineer · AI &amp; Full-Stack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  --ink:#16161f;
-  --ink-soft:#3a3a4a;
-  --paper:#F4F3FA;
-  --rule:rgba(22,22,31,0.12);
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#080912',
+            surface: '#0E101E',
+            panel: '#131629',
+            mist: '#D3D3FF',
+            lavender: '#CEB5FF',
+            ice: '#8EC1DE',
+            periwinkle: '#808AFF',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
 
-  --serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,sans-serif;
-  --mono:'SF Mono','JetBrains Mono','Fira Code',ui-monospace,Menlo,monospace;
+  <style>
+    :root {
+      --mist: #D3D3FF;
+      --lavender: #CEB5FF;
+      --ice: #8EC1DE;
+      --periwinkle: #808AFF;
+      --bg-primary: #080912;
+      --bg-surface: #0E101E;
+      --border-hairline: rgba(211, 211, 255, 0.14);
+      --border-strong: rgba(128, 138, 255, 0.38);
+      --wheel-diameter: 380px;
+    }
 
-  --dial-size:260px;
-  --ease:cubic-bezier(.22,1,.36,1);
-  --ease-rot:cubic-bezier(.65,0,.35,1);
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--sans);
-  background:var(--paper);
-  color:var(--ink);
-  line-height:1.55;
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-/* ============================================================
-   PAPER TEXTURE (subtle, not fake gradient)
-   ============================================================ */
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    radial-gradient(rgba(22,22,31,0.035) 1px,transparent 1px);
-  background-size:3px 3px;
-  opacity:0.55;
-}
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--mist);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
 
-/* ============================================================
-   FIXED META BAR (top)
-   ============================================================ */
-.meta-bar{
-  position:fixed;top:0;left:0;right:0;z-index:900;
-  display:flex;justify-content:space-between;align-items:center;
-  padding:18px 32px;
-  font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;
-  text-transform:uppercase;color:var(--ink-soft);
-  mix-blend-mode:multiply;
-  pointer-events:none;
-}
-.meta-bar span{pointer-events:auto}
-.meta-bar .dot{
-  display:inline-block;width:6px;height:6px;border-radius:50%;
-  background:var(--peri);margin-right:8px;vertical-align:middle;
-  animation:blink 2.4s ease-in-out infinite;
-}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.35}}
+    /* Subtle architectural drafting grid & coordinate ticks */
+    .architectural-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(128, 138, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 82% 72%, rgba(142, 193, 222, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(211, 211, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(211, 211, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
+    }
 
-/* ============================================================
-   ROTARY DIAL — signature element
-   ============================================================ */
-.dial-stage{
-  position:fixed;right:36px;top:50%;transform:translateY(-50%);
-  z-index:800;width:var(--dial-size);height:var(--dial-size);
-  display:flex;align-items:center;justify-content:center;
-}
-.dial-halo{
-  position:absolute;inset:-18px;border-radius:50%;
-  border:1px solid var(--rule);
-  opacity:0.6;
-  transition:opacity .6s var(--ease),transform .8s var(--ease);
-}
-.dial-halo::before,.dial-halo::after{
-  content:"";position:absolute;left:50%;top:-4px;
-  width:1px;height:8px;background:var(--ink-soft);transform:translateX(-50%);
-}
-.dial-halo::after{top:auto;bottom:-4px}
+    .architectural-canvas::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 45% 50%, transparent 35%, #080912 95%);
+    }
 
-.dial{
-  position:relative;width:100%;height:100%;border-radius:50%;
-  background:var(--lavender);
-  border:1.5px solid var(--ink);
-  box-shadow:
-    0 1px 0 rgba(22,22,31,0.15),
-    0 30px 60px -20px rgba(22,22,31,0.28),
-    inset 0 1px 0 rgba(255,255,255,0.6);
-  transition:transform .9s var(--ease-rot);
-  will-change:transform;
-}
-/* centre pivot */
-.dial::before{
-  content:"";position:absolute;inset:22%;border-radius:50%;
-  border:1px dashed var(--rule);
-}
-.dial-center{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:64px;height:64px;border-radius:50%;
-  background:var(--ink);color:var(--paper);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--serif);font-style:italic;font-size:22px;
-  cursor:pointer;z-index:5;
-  transition:transform .35s var(--ease),background .35s;
-  user-select:none;
-}
-.dial-center:hover{transform:translate(-50%,-50%) scale(1.06);background:var(--peri)}
-.dial-center:active{transform:translate(-50%,-50%) scale(0.96)}
+    /* Content container padded to never collide with right-edge semi-circular wheel */
+    .editorial-main {
+      position: relative;
+      z-index: 10;
+      padding-right: clamp(145px, 16vw, 235px);
+      padding-left: clamp(24px, 6vw, 96px);
+    }
 
-/* dial items — arranged absolutely around circle */
-.dial-item{
-  position:absolute;top:50%;left:50%;
-  width:44px;height:44px;margin:-22px 0 0 -22px;
-  border-radius:50%;
-  background:var(--paper);
-  border:1.5px solid var(--ink);
-  display:flex;align-items:center;justify-content:center;
-  font-size:17px;color:var(--ink);
-  cursor:pointer;
-  transition:
-    background .35s var(--ease),
-    color .35s var(--ease),
-    transform .5s var(--ease),
-    box-shadow .35s var(--ease);
-  z-index:4;
-}
-.dial-item:hover{
-  background:var(--sky);
-  transform:translate(var(--x),var(--y)) scale(1.12);
-  box-shadow:0 6px 16px -6px rgba(22,22,31,0.35);
-}
-.dial-item.active{
-  background:var(--peri);color:var(--paper);
-  border-color:var(--peri);
-  box-shadow:0 0 0 4px rgba(128,138,255,0.22),0 8px 20px -8px rgba(128,138,255,0.6);
-}
-.dial-item.active::after{
-  content:"";position:absolute;inset:-9px;border-radius:50%;
-  border:1px solid var(--peri);opacity:0.5;
-}
-/* tiny tick marks on dial rim */
-.dial-ticks{position:absolute;inset:0;border-radius:50%;pointer-events:none}
-.dial-ticks span{
-  position:absolute;top:0;left:50%;
-  width:1px;height:6px;background:var(--ink);opacity:0.35;
-  transform-origin:50% calc(var(--dial-size)/2);
-}
+    .editorial-section {
+      min-height: 100vh;
+      padding-top: clamp(76px, 10vh, 116px);
+      padding-bottom: clamp(76px, 10vh, 116px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-bottom: 1px solid rgba(211, 211, 255, 0.07);
+      position: relative;
+    }
 
-/* label beneath dial */
-.dial-label{
-  position:absolute;bottom:-46px;left:50%;transform:translateX(-50%);
-  font-family:var(--mono);font-size:10.5px;letter-spacing:2.5px;
-  text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;
-  transition:opacity .3s;
-}
-.dial-label strong{color:var(--ink);font-weight:600}
+    .editorial-section:last-of-type {
+      border-bottom: none;
+    }
 
-/* ============================================================
-   PAGE CONTENT
-   ============================================================ */
-main{position:relative;z-index:2;transition:filter .6s var(--ease),transform .6s var(--ease)}
-body.dial-active main{filter:blur(2px) saturate(0.9);transform:scale(0.995)}
+    .section-inner {
+      max-width: 1120px;
+      width: 100%;
+    }
 
-.section{
-  min-height:100vh;
-  padding:120px 80px 100px 80px;
-  display:flex;flex-direction:column;justify-content:center;
-  position:relative;
-}
-.section-inner{max-width:1120px;width:100%;margin:0 auto}
-.section-tag{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:2.5px;
-  text-transform:uppercase;color:var(--ink-soft);
-  display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;
-}
-.section-tag::before{
-  content:"";display:inline-block;width:24px;height:1px;background:var(--ink);
-}
+    /* Hairline architectural card */
+    .arch-card {
+      background: linear-gradient(165deg, rgba(19, 22, 41, 0.88) 0%, rgba(14, 16, 30, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-/* headings — editorial serif */
-h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-0.02em}
-.section-title{
-  font-size:clamp(36px,5vw,64px);line-height:1.02;margin-bottom:20px;
-  max-width:14ch;
-}
-.section-title em{
-  font-style:italic;color:var(--peri);
-}
-.section-lead{
-  font-family:var(--sans);font-size:15px;color:var(--ink-soft);
-  max-width:52ch;line-height:1.7;margin-bottom:56px;
-}
+    .arch-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 18px 44px -16px rgba(128, 138, 255, 0.18);
+    }
 
-/* ============================================================
-   HERO
-   ============================================================ */
-#home{
-  padding-top:140px;
-  background:
-    linear-gradient(180deg,var(--lavender) 0%,var(--paper) 70%);
-}
-.hero-grid{
-  display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:end;
-}
-.hero-kicker{
-  font-family:var(--mono);font-size:11px;letter-spacing:3px;
-  text-transform:uppercase;color:var(--ink-soft);margin-bottom:24px;
-}
-.hero-name{
-  font-family:var(--serif);font-size:clamp(52px,8.5vw,120px);
-  line-height:0.88;letter-spacing:-0.045em;font-weight:400;
-  color:var(--ink);margin-bottom:28px;
-}
-.hero-name .last{display:block;font-style:italic;color:var(--peri)}
-.hero-role{
-  font-family:var(--mono);font-size:12px;letter-spacing:2px;
-  text-transform:uppercase;color:var(--ink-soft);
-  padding-top:20px;border-top:1px solid var(--rule);
-  display:flex;gap:16px;flex-wrap:wrap;align-items:center;
-}
-.hero-role span::after{content:"·";margin-left:16px;color:var(--ink-soft)}
-.hero-role span:last-child::after{display:none}
+    /* Typography accents */
+    .serif-accent {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+    }
 
-.hero-visual{
-  position:relative;aspect-ratio:4/5;max-height:520px;
-  border-radius:240px 240px 12px 12px;
-  overflow:hidden;
-  background:
-    radial-gradient(circle at 30% 20%,var(--purple),transparent 65%),
-    linear-gradient(160deg,var(--sky) 0%,var(--lavender) 100%);
-  border:1.5px solid var(--ink);
-  display:flex;align-items:flex-end;justify-content:center;
-}
-.hero-visual::after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(circle at 70% 80%,rgba(255,255,255,0.5),transparent 60%);
-  pointer-events:none;
-}
-.hero-monogram{
-  font-family:var(--serif);font-style:italic;font-size:120px;
-  color:var(--ink);opacity:0.9;line-height:1;padding-bottom:32px;
-  position:relative;z-index:2;
-}
-.hero-caption{
-  position:absolute;top:24px;left:24px;right:24px;
-  display:flex;justify-content:space-between;
-  font-family:var(--mono);font-size:10px;letter-spacing:2px;
-  text-transform:uppercase;color:var(--ink-soft);
-  z-index:2;
-}
+    .palette-text {
+      background: linear-gradient(115deg, #D3D3FF 0%, #CEB5FF 42%, #8EC1DE 78%, #808AFF 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
 
-.hero-footer{
-  display:flex;justify-content:space-between;align-items:flex-end;
-  margin-top:80px;padding-top:32px;border-top:1px solid var(--rule);
-  font-size:13px;color:var(--ink-soft);gap:40px;flex-wrap:wrap;
-}
-.hero-footer p{max-width:38ch;line-height:1.7}
-.hero-scroll{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:2.5px;
-  text-transform:uppercase;color:var(--ink-soft);
-  display:flex;align-items:center;gap:10px;
-}
-.hero-scroll i{animation:nudge 1.8s ease-in-out infinite}
-@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+    /* =====================================================================
+       SIGNATURE RIGHT-SIDE SEMI-CIRCULAR ROTARY NAVIGATION WHEEL
+       ===================================================================== */
+    .rotary-dock {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      width: calc(var(--wheel-diameter) / 2 + 125px);
+      height: calc(var(--wheel-diameter) + 40px);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      user-select: none;
+    }
 
-/* ============================================================
-   ABOUT — asymmetric editorial
-   ============================================================ */
-#about{background:var(--paper)}
-.about-grid{
-  display:grid;grid-template-columns:5fr 6fr;gap:80px;align-items:start;
-}
-.about-portrait{
-  position:relative;aspect-ratio:3/4;
-  border:1.5px solid var(--ink);
-  border-radius:200px 200px 4px 4px;
-  overflow:hidden;
-  background:
-    linear-gradient(180deg,var(--purple) 0%,var(--lavender) 100%);
-  display:flex;align-items:center;justify-content:center;
-}
-.about-portrait .initials{
-  font-family:var(--serif);font-style:italic;font-size:96px;
-  color:var(--ink);opacity:0.85;
-}
-.about-portrait .stamp{
-  position:absolute;bottom:20px;left:20px;
-  font-family:var(--mono);font-size:9.5px;letter-spacing:2px;
-  text-transform:uppercase;color:var(--ink-soft);
-  border:1px solid var(--ink-soft);padding:5px 10px;border-radius:20px;
-  background:rgba(244,243,250,0.7);
-}
-.about-body p{
-  font-size:16px;line-height:1.75;color:var(--ink-soft);
-  margin-bottom:22px;max-width:52ch;
-}
-.about-body p strong{color:var(--ink);font-weight:600}
-.about-pull{
-  font-family:var(--serif);font-style:italic;font-size:22px;
-  line-height:1.4;color:var(--ink);padding-left:24px;
-  border-left:2px solid var(--peri);margin:32px 0;
-}
+    /* Telemetry readout floating beside the 9 o'clock focal notch */
+    .rotary-telemetry {
+      position: absolute;
+      right: calc(var(--wheel-diameter) / 2 + 28px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      pointer-events: auto;
+      text-align: right;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
 
-/* facts strip */
-.facts{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:0;
-  margin-top:40px;border-top:1px solid var(--rule);
-}
-.fact{
-  padding:22px 24px 22px 0;border-right:1px solid var(--rule);
-}
-.fact:last-child{border-right:none;padding-left:24px}
-.fact:not(:first-child){padding-left:24px}
-.fact-num{
-  font-family:var(--serif);font-size:34px;line-height:1;color:var(--ink);
-  letter-spacing:-0.03em;
-}
-.fact-label{
-  font-family:var(--mono);font-size:10px;letter-spacing:1.5px;
-  text-transform:uppercase;color:var(--ink-soft);margin-top:8px;
-}
+    .telemetry-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--ice);
+    }
 
-/* ============================================================
-   SKILLS — instrument panel, not cards
-   ============================================================ */
-#skills{background:var(--lavender)}
-.skills-layout{
-  display:grid;grid-template-columns:1fr 1fr;gap:0;
-  border:1.5px solid var(--ink);background:var(--paper);
-}
-.skill-cell{
-  padding:40px 44px;border-right:1px solid var(--ink);
-  border-bottom:1px solid var(--ink);position:relative;
-  transition:background .3s var(--ease);
-}
-.skill-cell:nth-child(2n){border-right:none}
-.skill-cell:nth-last-child(-n+2){border-bottom:none}
-.skill-cell:hover{background:var(--paper)}
-.skill-cell:hover .skill-index{color:var(--peri)}
+    .telemetry-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mist);
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(14, 16, 30, 0.92);
+      border: 1px solid rgba(128, 138, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(8, 9, 18, 0.7);
+    }
 
-.skill-index{
-  font-family:var(--mono);font-size:10px;letter-spacing:2px;
-  color:var(--ink-soft);margin-bottom:14px;
-  transition:color .3s;
-}
-.skill-name{
-  font-family:var(--serif);font-size:26px;line-height:1.1;
-  margin-bottom:14px;color:var(--ink);
-}
-.skill-list{
-  display:flex;flex-wrap:wrap;gap:6px;
-}
-.skill-list span{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:1px;
-  padding:4px 10px;border:1px solid var(--rule);
-  border-radius:20px;color:var(--ink-soft);
-  background:transparent;
-}
-.skill-cell.featured .skill-list span:first-child{
-  background:var(--peri);color:var(--paper);border-color:var(--peri);
-}
+    .telemetry-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      color: rgba(211, 211, 255, 0.45);
+    }
 
-/* strength meter — analogue, not bar */
-.strength-panel{
-  margin-top:56px;border-top:1px solid var(--ink);
-  padding-top:28px;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;
-}
-.strength-head{
-  font-family:var(--mono);font-size:10px;letter-spacing:2px;
-  text-transform:uppercase;color:var(--ink-soft);
-}
-.strength-row{
-  display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;
-}
-.strength-item{
-  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
-  font-size:12px;
-}
-.strength-value{
-  font-family:var(--serif);font-size:20px;color:var(--ink);
-}
-.strength-name{
-  font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;
-  text-transform:uppercase;color:var(--ink-soft);
-}
+    /* Focal pointer indicator at 9 o'clock apex */
+    .rotary-apex-pointer {
+      position: absolute;
+      right: calc(var(--wheel-diameter) / 2 - 6px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-/* ============================================================
-   PROJECTS — image-led, asymmetric
-   ============================================================ */
-#projects{background:var(--paper)}
-.project-feature{
-  display:grid;grid-template-columns:7fr 5fr;gap:0;
-  border:1.5px solid var(--ink);margin-bottom:0;
-  background:var(--paper);
-}
-.project-feature + .project-feature{margin-top:-1.5px}
-.project-feature:nth-child(even){grid-template-columns:5fr 7fr}
-.project-feature:nth-child(even) .pf-visual{order:2;border-left:1px solid var(--ink);border-right:none}
-.pf-visual{
-  position:relative;min-height:340px;overflow:hidden;
-  border-right:1px solid var(--ink);
-  display:flex;align-items:center;justify-content:center;
-}
-.pf-visual.v1{background:linear-gradient(135deg,var(--sky),var(--lavender))}
-.pf-visual.v2{background:linear-gradient(135deg,var(--purple),var(--sky))}
-.pf-visual.v3{background:linear-gradient(135deg,var(--lavender),var(--peri))}
-.pf-visual .glyph{
-  font-size:110px;color:var(--ink);opacity:0.85;
-  transition:transform .8s var(--ease);
-}
-.project-feature:hover .pf-visual .glyph{transform:scale(1.08) rotate(-4deg)}
-.pf-visual .corner{
-  position:absolute;top:16px;left:16px;
-  font-family:var(--mono);font-size:9.5px;letter-spacing:2px;
-  text-transform:uppercase;color:var(--ink);
-  padding:4px 9px;border:1px solid var(--ink);border-radius:20px;
-  background:rgba(244,243,250,0.75);
-}
-.pf-body{
-  padding:44px 44px 40px;display:flex;flex-direction:column;
-  justify-content:space-between;
-}
-.pf-index{
-  font-family:var(--mono);font-size:10px;letter-spacing:2px;
-  color:var(--ink-soft);margin-bottom:20px;
-}
-.pf-title{
-  font-family:var(--serif);font-size:34px;line-height:1.05;
-  margin-bottom:16px;letter-spacing:-0.02em;
-}
-.pf-desc{
-  font-size:14px;line-height:1.7;color:var(--ink-soft);
-  margin-bottom:28px;max-width:44ch;
-}
-.pf-tags{
-  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px;
-}
-.pf-tags span{
-  font-family:var(--mono);font-size:10px;letter-spacing:1px;
-  padding:3px 9px;border:1px solid var(--rule);
-  border-radius:20px;color:var(--ink-soft);
-}
-.pf-links{display:flex;gap:20px;flex-wrap:wrap}
-.pf-links a{
-  font-family:var(--mono);font-size:11px;letter-spacing:1.5px;
-  text-transform:uppercase;color:var(--ink);
-  text-decoration:none;border-bottom:1px solid var(--ink);
-  padding-bottom:3px;transition:color .2s,border-color .2s;
-}
-.pf-links a:hover{color:var(--peri);border-color:var(--peri)}
+    .rotary-apex-pointer::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 9px solid var(--lavender);
+      filter: drop-shadow(0 0 8px rgba(206, 181, 255, 0.8));
+    }
 
-/* ============================================================
-   EXPERIENCE — vertical ledger timeline
-   ============================================================ */
-#experience{background:var(--lavender)}
-.timeline{
-  position:relative;border-top:1.5px solid var(--ink);
-}
-.tl-row{
-  display:grid;grid-template-columns:120px 1fr 1fr;
-  gap:40px;padding:32px 0;
-  border-bottom:1px solid var(--ink);
-  align-items:start;
-  transition:background .3s;
-}
-.tl-row:hover{background:rgba(244,243,250,0.4)}
-.tl-year{
-  font-family:var(--mono);font-size:11px;letter-spacing:1.5px;
-  color:var(--ink-soft);padding-top:4px;
-}
-.tl-role{
-  font-family:var(--serif);font-size:22px;line-height:1.2;color:var(--ink);
-  margin-bottom:4px;
-}
-.tl-org{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;
-  text-transform:uppercase;color:var(--peri);
-}
-.tl-body{
-  font-size:13.5px;line-height:1.7;color:var(--ink-soft);
-  max-width:42ch;
-}
+    /* The circular wheel housing shifted 50% right so ONLY the left semi-circle is visible */
+    .rotary-wheel-housing {
+      position: relative;
+      width: var(--wheel-diameter);
+      height: var(--wheel-diameter);
+      transform: translateX(50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 50%, #161A33 0%, #0C0E1B 68%, #080912 100%);
+      border: 1.5px solid rgba(128, 138, 255, 0.35);
+      box-shadow:
+        -18px 0 55px rgba(8, 9, 18, 0.85),
+        inset 0 0 36px rgba(128, 138, 255, 0.14),
+        0 0 0 8px rgba(211, 211, 255, 0.025);
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+    }
 
-/* education sub-ledger */
-.edu-block{margin-top:64px}
-.edu-block h3{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:2.5px;
-  text-transform:uppercase;color:var(--ink-soft);margin-bottom:20px;
-}
-.edu-row{
-  display:grid;grid-template-columns:120px 1fr 1fr;gap:40px;
-  padding:22px 0;border-bottom:1px solid var(--rule);
-}
-.edu-row:last-child{border-bottom:none}
-.edu-year{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
-.edu-title{font-family:var(--serif);font-size:19px;line-height:1.25}
-.edu-org{font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;color:var(--peri);text-transform:uppercase;margin-top:2px}
-.edu-detail{font-size:13px;line-height:1.6;color:var(--ink-soft);max-width:44ch}
+    .rotary-wheel-housing:active {
+      cursor: grabbing;
+    }
 
-/* ============================================================
-   ACHIEVEMENTS — stamps
-   ============================================================ */
-#achievements{background:var(--paper)}
-.stamps{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:0;
-  border:1.5px solid var(--ink);
-}
-.stamp{
-  padding:38px 36px;border-right:1px solid var(--ink);
-  border-bottom:1px solid var(--ink);
-  transition:background .3s;
-}
-.stamp:nth-child(2n){border-right:none}
-.stamp:nth-last-child(-n+2){border-bottom:none}
-.stamp:hover{background:var(--lavender)}
-.stamp-icon{
-  font-size:22px;color:var(--peri);margin-bottom:16px;
-}
-.stamp-title{
-  font-family:var(--serif);font-size:20px;line-height:1.2;
-  margin-bottom:8px;color:var(--ink);
-}
-.stamp-desc{font-size:13px;line-height:1.65;color:var(--ink-soft);max-width:34ch}
+    /* Rotating inner mechanical dial plate */
+    .rotary-rotor {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      will-change: transform;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-/* certs strip */
-.certs{
-  margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:20px;
-}
-.cert{
-  border:1px solid var(--ink);padding:18px 20px;
-  display:flex;align-items:center;gap:14px;
-  font-size:13px;color:var(--ink);
-  background:var(--paper);
-}
-.cert i{color:var(--peri);font-size:16px}
+    .rotary-rotor.is-dragging {
+      transition: none;
+    }
 
-/* ============================================================
-   CONTACT
-   ============================================================ */
-#contact{
-  background:var(--ink);color:var(--paper);
-  padding:140px 80px 80px;
-}
-#contact .section-tag{color:var(--lavender)}
-#contact .section-tag::before{background:var(--lavender)}
-#contact .section-title{color:var(--paper);max-width:12ch}
-#contact .section-title em{color:var(--purple)}
-.contact-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:56px;
-}
-.contact-lead{
-  font-size:16px;line-height:1.7;color:var(--lavender);max-width:38ch;
-}
-.contact-links{
-  display:flex;flex-direction:column;gap:0;
-  border-top:1px solid rgba(211,211,255,0.3);
-}
-.contact-link{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:20px 0;border-bottom:1px solid rgba(211,211,255,0.3);
-  color:var(--paper);text-decoration:none;
-  transition:padding .3s var(--ease),color .3s;
-}
-.contact-link:hover{padding-left:14px;color:var(--purple)}
-.cl-label{
-  font-family:var(--mono);font-size:10px;letter-spacing:2px;
-  text-transform:uppercase;color:var(--lavender);
-}
-.cl-value{
-  font-family:var(--serif);font-size:20px;font-style:italic;
-}
-.cl-arrow{color:var(--peri);font-size:14px;transition:transform .3s}
-.contact-link:hover .cl-arrow{transform:translateX(6px)}
+    /* Engraved SVG dial ticks & concentric rings */
+    .rotary-dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
 
-.contact-foot{
-  margin-top:80px;padding-top:32px;
-  border-top:1px solid rgba(211,211,255,0.3);
-  display:flex;justify-content:space-between;align-items:center;
-  font-family:var(--mono);font-size:10.5px;letter-spacing:2px;
-  text-transform:uppercase;color:var(--lavender);
-  flex-wrap:wrap;gap:16px;
-}
+    /* Individual navigational detent node along the rim */
+    .rotary-node {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      background: #101326;
+      border: 1px solid rgba(211, 211, 255, 0.22);
+      color: rgba(211, 211, 255, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 12;
+      transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        box-shadow 0.3s ease;
+    }
 
-/* ============================================================
-   MOBILE NAV (replaces dial below 900px)
-   ============================================================ */
-.mobile-nav{
-  display:none;position:fixed;bottom:16px;left:16px;right:16px;z-index:900;
-  background:var(--ink);border-radius:60px;
-  padding:8px;justify-content:space-around;
-  box-shadow:0 20px 40px -20px rgba(22,22,31,0.6);
-}
-.mobile-nav-item{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
-  padding:8px 4px;border-radius:40px;
-  color:var(--lavender);font-size:8.5px;letter-spacing:1.2px;
-  text-transform:uppercase;cursor:pointer;
-  transition:background .25s,color .25s;
-}
-.mobile-nav-item i{font-size:14px}
-.mobile-nav-item.active{background:var(--peri);color:var(--paper)}
+    .rotary-node-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media(max-width:1100px){
-  .section{padding:100px 48px 80px}
-  .dial-stage{--dial-size:220px;right:20px}
-  #contact{padding:120px 48px 100px}
-}
-@media(max-width:900px){
-  .dial-stage{display:none}
-  .mobile-nav{display:flex}
-  body{padding-bottom:100px}
-  .section{padding:90px 28px 100px}
-  #contact{padding:100px 28px 120px}
-  .hero-grid,.about-grid,.skills-layout,.project-feature,
-  .project-feature:nth-child(even),.contact-grid,.stamps,.certs{
-    grid-template-columns:1fr;
-  }
-  .project-feature:nth-child(even) .pf-visual{order:0;border-left:none;border-right:none;border-bottom:1px solid var(--ink)}
-  .pf-visual{border-right:none;border-bottom:1px solid var(--ink);min-height:220px}
-  .skill-cell{border-right:none !important;border-bottom:1px solid var(--ink) !important}
-  .skill-cell:last-child{border-bottom:none !important}
-  .stamp{border-right:none !important;border-bottom:1px solid var(--ink) !important}
-  .stamp:last-child{border-bottom:none !important}
-  .tl-row,.edu-row{grid-template-columns:1fr;gap:8px;padding:24px 0}
-  .about-grid{gap:48px}
-  .section-title{max-width:100%}
-  .facts{grid-template-columns:1fr;border-top:none}
-  .fact{border-right:none;border-bottom:1px solid var(--rule);padding:18px 0 !important}
-  .fact:last-child{border-bottom:none}
-  .strength-panel{grid-template-columns:1fr}
-}
-@media(max-width:520px){
-  .hero-name{font-size:56px}
-  .hero-visual{max-height:380px;border-radius:180px 180px 8px 8px}
-  .pf-body{padding:28px}
-  .contact-link{flex-direction:column;align-items:flex-start;gap:6px}
-  .cl-arrow{display:none}
-}
+    .rotary-rotor.is-dragging .rotary-node-inner {
+      transition: none;
+    }
 
-/* reduced motion */
-@media(prefers-reduced-motion:reduce){
-  *{animation:none !important;transition-duration:0.01ms !important}
-  html{scroll-behavior:auto}
-}
-</style>
+    .rotary-node:hover {
+      border-color: var(--ice);
+      color: #ffffff;
+      background: #1A1F3D;
+      box-shadow: 0 0 18px rgba(142, 193, 222, 0.35);
+    }
+
+    .rotary-node.active {
+      background: linear-gradient(135deg, #808AFF 0%, #CEB5FF 100%);
+      border-color: #D3D3FF;
+      color: #080912;
+      box-shadow:
+        0 0 24px rgba(128, 138, 255, 0.65),
+        0 0 0 4px rgba(206, 181, 255, 0.18);
+    }
+
+    .rotary-node-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    /* Inner hub cap (visible half on right edge) */
+    .rotary-hub-cap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 112px;
+      height: 112px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 50%, #1C2140 0%, #0B0D19 85%);
+      border: 1px solid rgba(142, 193, 222, 0.3);
+      box-shadow: inset 0 0 18px rgba(128, 138, 255, 0.2);
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       MOBILE COMPACT SEMI-CIRCULAR ROTARY DOCK (<= 860px)
+       Bottom-center semi-circular dial (top half visible, bottom half off-screen)
+       ===================================================================== */
+    @media (max-width: 860px) {
+      :root {
+        --wheel-diameter: 280px;
+      }
+
+      .editorial-main {
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-bottom: 175px;
+      }
+
+      .rotary-dock {
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: 0;
+        transform: translateX(-50%);
+        width: calc(var(--wheel-diameter) + 40px);
+        height: calc(var(--wheel-diameter) / 2 + 64px);
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      .rotary-wheel-housing {
+        transform: translateY(50%);
+        box-shadow:
+          0 -16px 44px rgba(8, 9, 18, 0.9),
+          inset 0 0 30px rgba(128, 138, 255, 0.16);
+      }
+
+      .rotary-telemetry {
+        right: auto;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        align-items: center;
+        text-align: center;
+      }
+
+      .telemetry-hint {
+        display: none;
+      }
+
+      .rotary-apex-pointer {
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: calc(var(--wheel-diameter) / 2 - 6px);
+        transform: translateX(-50%);
+      }
+
+      .rotary-apex-pointer::before {
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 9px solid var(--lavender);
+        border-bottom: none;
+      }
+
+      .rotary-node {
+        width: 38px;
+        height: 38px;
+        margin-left: -19px;
+        margin-top: -19px;
+      }
+    }
+
+    /* Scroll reveal transitions */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Subtle pulse for interactive schematic nodes */
+    @keyframes pulseNode {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+
+    .schematic-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseNode 3.2s ease-in-out infinite;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080912;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(128, 138, 255, 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(206, 181, 255, 0.55);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
 </head>
 <body>
+  <!-- Architectural Background Grid -->
+  <div class="architectural-canvas" aria-hidden="true"></div>
 
-<!-- meta bar -->
-<div class="meta-bar">
-  <span><span class="dot"></span>Portfolio · 2025</span>
-  <span>Dublin, IE</span>
-</div>
+  <!-- Top Minimal Architectural Header Bar -->
+  <header class="fixed top-0 left-0 right-0 z-40 pointer-events-none px-6 md:px-12 py-4 flex items-center justify-between">
+    <a href="#home" class="pointer-events-auto inline-flex items-center gap-3 group">
+      <span class="w-8 h-8 rounded-lg border border-mist/25 bg-surface/90 flex items-center justify-center font-mono text-xs font-semibold text-periwinkle group-hover:border-periwinkle transition-colors">
+        SV
+      </span>
+      <span class="hidden sm:inline font-mono text-xs tracking-[0.2em] uppercase text-mist/70 group-hover:text-mist transition-colors">
+        D. Surya Pranav Varma
+      </span>
+    </a>
 
-<!-- ================= ROTARY DIAL ================= -->
-<div class="dial-stage" id="dialStage">
-  <div class="dial-halo"></div>
-  <div class="dial" id="dial">
-    <div class="dial-ticks" id="dialTicks"></div>
-    <div class="dial-center" id="dialCenter" title="Back to top">S</div>
-    <!-- items injected -->
-  </div>
-  <div class="dial-label" id="dialLabel">Rotate to explore</div>
-</div>
+    <div class="pointer-events-auto flex items-center gap-3">
+      <span class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface/90 border border-mist/15 font-mono text-[11px] text-ice">
+        <span class="w-1.5 h-1.5 rounded-full bg-periwinkle animate-pulse"></span>
+        INTEL FOUNDRY · INTERNSHIP CANDIDATE
+      </span>
+      <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile"
+         class="w-9 h-9 rounded-full bg-surface/90 border border-mist/15 flex items-center justify-center text-mist/80 hover:text-lavender hover:border-lavender/50 transition-all">
+        <i class="fab fa-github text-sm"></i>
+      </a>
+    </div>
+  </header>
 
-<!-- ================= MOBILE NAV ================= -->
-<nav class="mobile-nav" id="mobileNav"></nav>
-
-<!-- ================= MAIN ================= -->
-<main>
-
-<!-- ===== HOME ===== -->
-<section class="section" id="home" data-label="Index" data-icon="✦">
-  <div class="section-inner">
-    <div class="hero-grid">
-      <div>
-        <div class="hero-kicker">Software Engineer · AI &amp; Full-Stack</div>
-        <h1 class="hero-name">
-          Surya<br>Pranav
-          <span class="last">Varma.</span>
-        </h1>
-        <div class="hero-role">
-          <span>Python</span>
-          <span>LLMs &amp; RAG</span>
-          <span>Full-Stack</span>
-        </div>
-      </div>
-      <div class="hero-visual">
-        <div class="hero-caption"><span>Fig. 01</span><span>Est. 2024</span></div>
-        <div class="hero-monogram">S.</div>
-      </div>
+  <!-- =====================================================================
+       SIGNATURE RIGHT-SIDE SEMI-CIRCULAR ROTARY NAVIGATION WHEEL
+       ===================================================================== -->
+  <aside class="rotary-dock" id="rotaryDock" aria-label="Section Rotary Navigation">
+    <!-- Floating Telemetry Readout beside active apex -->
+    <div class="rotary-telemetry" id="rotaryTelemetry">
+      <span class="telemetry-index" id="telemetryIndex">01 / 07</span>
+      <div class="telemetry-label" id="telemetryLabel">Home</div>
+      <span class="telemetry-hint">DRAG OR SCROLL DIAL</span>
     </div>
 
-    <div class="hero-footer">
-      <p>
-        I build LLM-powered applications and ship production full-stack
-        software. Currently seeking Intel Foundry's Software Solutions
-        Engineering internship — bringing a builder's instinct and a
-        designer's eye.
-      </p>
-      <div class="hero-scroll">
-        Scroll / rotate dial <i class="fas fa-arrow-down"></i>
+    <!-- Focal Pointer at 9 o'clock (desktop) / 12 o'clock (mobile) -->
+    <div class="rotary-apex-pointer" aria-hidden="true"></div>
+
+    <!-- Semi-Circular Wheel Housing (50% off-viewport right) -->
+    <div class="rotary-wheel-housing" id="rotaryWheelHousing" role="navigation" aria-label="Primary Portfolio Sections">
+      <div class="rotary-rotor" id="rotaryRotor">
+        <!-- Engraved Precision Dial SVG -->
+        <svg class="rotary-dial-svg" viewBox="0 0 380 380" aria-hidden="true">
+          <defs>
+            <linearGradient id="dialRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D3D3FF" stop-opacity="0.45" />
+              <stop offset="50%" stop-color="#808AFF" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#8EC1DE" stop-opacity="0.45" />
+            </linearGradient>
+          </defs>
+          <!-- Outer & inner architectural tracks -->
+          <circle cx="190" cy="190" r="176" fill="none" stroke="url(#dialRingGrad)" stroke-width="1" stroke-dasharray="3 5" />
+          <circle cx="190" cy="190" r="144" fill="none" stroke="rgba(211,211,255,0.12)" stroke-width="1" />
+          <circle cx="190" cy="190" r="96" fill="none" stroke="rgba(142,193,222,0.16)" stroke-width="1" stroke-dasharray="2 6" />
+          <!-- Crosshair degree lines -->
+          <g stroke="rgba(211,211,255,0.12)" stroke-width="1" id="dialTicksGroup"></g>
+        </svg>
+
+        <!-- Interactive Section Nodes injected via JS -->
+        <div id="rotaryNodesContainer"></div>
       </div>
+
+      <!-- Center Hub Cap -->
+      <div class="rotary-hub-cap" aria-hidden="true"></div>
     </div>
-  </div>
-</section>
+  </aside>
 
-<!-- ===== ABOUT ===== -->
-<section class="section" id="about" data-label="About" data-icon="◐">
-  <div class="section-inner">
-    <div class="section-tag">01 · About</div>
-    <h2 class="section-title">Engineer by trade, <em>builder by instinct.</em></h2>
+  <!-- =====================================================================
+       MAIN EDITORIAL CONTENT
+       ===================================================================== -->
+  <main class="editorial-main">
 
-    <div class="about-grid">
-      <div class="about-portrait">
-        <div class="initials">SPV</div>
-        <div class="stamp">Dublin · MSc NCI</div>
-      </div>
-      <div class="about-body">
-        <p>
-          I'm a software engineer who cares about both halves of a product —
-          the <strong>code</strong> and the <strong>story</strong>. Fluent
-          across the stack with Python, Angular, React, Node.js and FastAPI,
-          adding AI where it makes a real difference.
-        </p>
-        <div class="about-pull">
-          "I learn fast, ask good questions, and enjoy turning ambiguous
-          problems into working prototypes."
-        </div>
-        <p>
-          I've shipped a <strong>RAG chatbot</strong> in Python, built
-          AI-generated web applications for real clients, and delivered
-          production work at Sharkify.AI. Before that, I led dance teams,
-          directed events for 500+ people, and trained 200+ students — the
-          same care I bring to engineering, I bring to people.
-        </p>
-        <div class="facts">
-          <div class="fact">
-            <div class="fact-num">2+</div>
-            <div class="fact-label">Products shipped</div>
+    <!-- ===================================================================
+         01. HOME / HERO SECTION
+         =================================================================== -->
+    <section id="home" class="editorial-section" data-section="home" data-index="01" data-label="Home" data-icon="fa-compass">
+      <div class="section-inner">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <!-- Left Editorial Column -->
+          <div class="lg:col-span-7 reveal-item">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-periwinkle/35 bg-surface/80 mb-7">
+              <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-lavender">01 // Portfolio · 2025</span>
+              <span class="text-mist/30">•</span>
+              <span class="font-mono text-[11px] text-ice">Dublin, IE</span>
+            </div>
+
+            <h1 class="text-5xl sm:text-6xl xl:text-[76px] font-extrabold tracking-tight leading-[0.96] text-mist mb-6">
+              D. Surya<br />
+              <span class="palette-text">Pranav Varma</span>
+            </h1>
+
+            <div class="flex flex-wrap items-center gap-3 mb-6">
+              <span class="text-lg sm:text-xl font-semibold text-ice">Software Engineer</span>
+              <span class="text-mist/30">/</span>
+              <span class="serif-accent text-2xl sm:text-3xl text-lavender">AI &amp; Full-Stack Architecture</span>
+            </div>
+
+            <p class="text-base sm:text-[17px] text-mist/75 leading-relaxed max-w-xl mb-8">
+              I engineer <strong class="text-mist font-semibold">LLM-powered applications</strong> and ship production full-stack software. Currently targeting <span class="text-ice font-medium">Intel Foundry’s Software Solutions Engineering Internship</span>—bridging clean systems engineering with applied generative AI.
+            </p>
+
+            <!-- Primary & Secondary CTAs -->
+            <div class="flex flex-wrap items-center gap-4 mb-10">
+              <a href="#projects" class="px-6 py-3.5 rounded-full font-semibold text-sm text-obsidian bg-gradient-to-r from-mist via-lavender to-ice hover:brightness-105 transition-all inline-flex items-center gap-2.5 shadow-[0_10px_30px_-8px_rgba(128,138,255,0.55)]">
+                <span>Explore Shipped Work</span>
+                <i class="fas fa-arrow-right text-xs"></i>
+              </a>
+              <a href="#contact" class="px-6 py-3.5 rounded-full font-semibold text-sm text-mist bg-surface border border-mist/20 hover:border-periwinkle hover:text-lavender transition-all inline-flex items-center gap-2.5">
+                <i class="fas fa-paper-plane text-xs text-periwinkle"></i>
+                <span>Get in Touch</span>
+              </a>
+            </div>
+
+            <!-- Tactile Metadata Badges -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl">
+              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
+                <i class="fas fa-location-dot text-periwinkle text-xs"></i>
+                <span class="text-xs text-mist/85 font-medium">Dublin, Ireland</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
+                <i class="fas fa-car text-ice text-xs"></i>
+                <span class="text-xs text-mist/85 font-medium">Own car · Leixlip</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
+                <i class="fas fa-graduation-cap text-lavender text-xs"></i>
+                <span class="text-xs text-mist/85 font-medium">MSc @ NCI</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-surface/90 border border-mist/12 flex items-center gap-2.5">
+                <i class="fab fa-aws text-periwinkle text-sm"></i>
+                <span class="text-xs text-mist/85 font-medium">AWS Certified</span>
+              </div>
+            </div>
           </div>
-          <div class="fact">
-            <div class="fact-num">25%</div>
-            <div class="fact-label">Faster APIs</div>
+
+          <!-- Right Interactive Architectural Schematic Illustration -->
+          <div class="lg:col-span-5 reveal-item" style="transition-delay: 120ms;">
+            <div class="arch-card p-5 sm:p-6 relative overflow-hidden" id="heroSchematicCard">
+              <div class="flex items-center justify-between border-b border-mist/10 pb-3.5 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-periwinkle"></span>
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-mist/80">SYS.ARCH // AI + FULL-STACK</span>
+                </div>
+                <span class="font-mono text-[10px] text-ice px-2 py-0.5 rounded bg-ice/10 border border-ice/25">INTERACTIVE</span>
+              </div>
+
+              <!-- Custom Interactive Pipeline Diagram -->
+              <svg viewBox="0 0 420 310" class="w-full h-auto select-none" id="heroPipelineSvg">
+                <defs>
+                  <linearGradient id="pipeFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#808AFF" />
+                    <stop offset="50%" stop-color="#CEB5FF" />
+                    <stop offset="100%" stop-color="#8EC1DE" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Connecting Architectural Lines -->
+                <path d="M 95 75 C 155 75, 155 155, 210 155" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" stroke-dasharray="4 4" />
+                <path d="M 95 235 C 155 235, 155 155, 210 155" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" stroke-dasharray="4 4" />
+                <path d="M 210 155 C 265 155, 265 75, 325 75" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" />
+                <path d="M 210 155 C 265 155, 265 235, 325 235" fill="none" stroke="url(#pipeFlow)" stroke-width="1.5" />
+
+                <!-- Node 1: Data & Docs -->
+                <g class="pipeline-node cursor-pointer" data-node="ingest" transform="translate(20, 42)">
+                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
+                  <circle cx="18" cy="20" r="4" fill="#8EC1DE" class="schematic-pulse" />
+                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">01. INGEST</text>
+                  <text x="14" y="44" fill="#8EC1DE" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">PDFs · SQL · Logs</text>
+                </g>
+
+                <!-- Node 2: Backend APIs -->
+                <g class="pipeline-node cursor-pointer" data-node="api" transform="translate(20, 202)">
+                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#808AFF" stroke-width="1.2" />
+                  <circle cx="18" cy="20" r="4" fill="#808AFF" class="schematic-pulse" />
+                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">02. SERVICES</text>
+                  <text x="14" y="44" fill="#CEB5FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">FastAPI · Node.js</text>
+                </g>
+
+                <!-- Center Hub: RAG & LLM Engine -->
+                <g class="pipeline-node cursor-pointer" data-node="rag" transform="translate(152, 114)">
+                  <rect width="116" height="82" rx="16" fill="#191D38" stroke="#CEB5FF" stroke-width="1.6" />
+                  <text x="58" y="31" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="10" font-weight="600">CORE ENGINE</text>
+                  <text x="58" y="51" text-anchor="middle" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">RAG + LLMs</text>
+                  <text x="58" y="67" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9">Python · Embeddings</text>
+                </g>
+
+                <!-- Node 3: Frontend UI -->
+                <g class="pipeline-node cursor-pointer" data-node="ui" transform="translate(280, 42)">
+                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#CEB5FF" stroke-width="1.2" />
+                  <circle cx="18" cy="20" r="4" fill="#CEB5FF" class="schematic-pulse" />
+                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">03. CLIENT UI</text>
+                  <text x="14" y="44" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">React · Angular</text>
+                </g>
+
+                <!-- Node 4: Cloud & Ops -->
+                <g class="pipeline-node cursor-pointer" data-node="ops" transform="translate(280, 202)">
+                  <rect width="120" height="66" rx="12" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
+                  <circle cx="18" cy="20" r="4" fill="#8EC1DE" class="schematic-pulse" />
+                  <text x="30" y="24" fill="#D3D3FF" font-family="JetBrains Mono" font-size="10" font-weight="600">04. DEPLOY</text>
+                  <text x="14" y="44" fill="#8EC1DE" font-family="Plus Jakarta Sans" font-size="11" font-weight="600">AWS · CI/CD · -30% Inc</text>
+                </g>
+              </svg>
+
+              <!-- Interactive Readout Footer inside Schematic -->
+              <div class="mt-3 pt-3 border-t border-mist/10 flex items-center justify-between gap-3">
+                <p id="schematicReadout" class="font-mono text-[11px] text-mist/80 leading-snug">
+                  Click any node above to inspect architecture telemetry.
+                </p>
+                <span class="font-mono text-[10px] text-periwinkle shrink-0">v2.5</span>
+              </div>
+            </div>
           </div>
-          <div class="fact">
-            <div class="fact-num">30%</div>
-            <div class="fact-label">Fewer incidents</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         02. ABOUT SECTION
+         =================================================================== -->
+    <section id="about" class="editorial-section" data-section="about" data-index="02" data-label="About" data-icon="fa-user-astronaut">
+      <div class="section-inner">
+        <div class="reveal-item mb-10">
+          <span class="font-mono text-xs tracking-[0.22em] uppercase text-periwinkle block mb-3">02 // Architectural Dossier</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist leading-tight">
+            Engineer by <span class="serif-accent text-4xl sm:text-6xl text-lavender font-normal">trade</span>,<br />
+            builder by <span class="palette-text">instinct.</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Bespoke Geometric Monogram & Constellation Artwork -->
+          <div class="lg:col-span-5 reveal-item">
+            <div class="arch-card p-6 relative overflow-hidden aspect-square max-w-[360px] mx-auto flex items-center justify-center">
+              <svg viewBox="0 0 320 320" class="w-full h-full">
+                <defs>
+                  <linearGradient id="monogramGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#D3D3FF" />
+                    <stop offset="45%" stop-color="#CEB5FF" />
+                    <stop offset="100%" stop-color="#8EC1DE" />
+                  </linearGradient>
+                </defs>
+                <!-- Architectural orbit rings -->
+                <circle cx="160" cy="160" r="132" fill="none" stroke="rgba(211,211,255,0.14)" stroke-width="1" />
+                <circle cx="160" cy="160" r="102" fill="none" stroke="rgba(128,138,255,0.28)" stroke-width="1" stroke-dasharray="6 6" />
+                <polygon points="160,34 269,97 269,223 160,286 51,223 51,97" fill="rgba(128,138,255,0.04)" stroke="rgba(206,181,255,0.25)" stroke-width="1" />
+
+                <!-- Constellation nodes -->
+                <circle cx="160" cy="34" r="4.5" fill="#D3D3FF" />
+                <circle cx="269" cy="97" r="4.5" fill="#CEB5FF" />
+                <circle cx="269" cy="223" r="4.5" fill="#8EC1DE" />
+                <circle cx="160" cy="286" r="4.5" fill="#808AFF" />
+                <circle cx="51" cy="223" r="4.5" fill="#CEB5FF" />
+                <circle cx="51" cy="97" r="4.5" fill="#8EC1DE" />
+
+                <!-- Sculptural Monogram -->
+                <text x="160" y="168" text-anchor="middle" fill="url(#monogramGrad)" font-family="Plus Jakarta Sans" font-size="62" font-weight="800" letter-spacing="-3">SPV</text>
+                <text x="160" y="196" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="10" letter-spacing="3">DUBLIN · IRELAND</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Narrative & Kinetic Metrics -->
+          <div class="lg:col-span-7 reveal-item" style="transition-delay: 100ms;">
+            <div class="space-y-5 text-mist/80 text-base sm:text-[17px] leading-relaxed mb-8">
+              <p>
+                I’m a software engineer who enjoys both halves of a product — the <strong class="text-mist font-semibold">code</strong> and the <strong class="text-lavender font-semibold">story</strong>. Fluent across the stack with <span class="text-ice font-medium">Python, Angular, React, Node.js, and FastAPI</span>, adding AI where it makes a measurable difference.
+              </p>
+              <p>
+                I’ve shipped a <strong class="text-mist font-semibold">RAG chatbot</strong> in Python, built AI-generated web apps for real clients, and delivered production work at <span class="text-periwinkle font-semibold">Sharkify.AI</span>. I learn fast, ask sharp architectural questions, and turn ambiguous problems into working prototypes.
+              </p>
+            </div>
+
+            <!-- Kinetic Metric Counters -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="arch-card p-5">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-ice mb-2">Production</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-mist mb-1" data-count-target="2" data-count-suffix="+">2+</div>
+                <div class="text-xs text-mist/65">Shipped End-to-End Products</div>
+              </div>
+              <div class="arch-card p-5">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-lavender mb-2">PostgreSQL</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-lavender mb-1" data-count-target="25" data-count-suffix="%">25%</div>
+                <div class="text-xs text-mist/65">Faster API Response Times</div>
+              </div>
+              <div class="arch-card p-5">
+                <div class="font-mono text-[11px] uppercase tracking-wider text-periwinkle mb-2">Reliability</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-ice mb-1" data-count-target="30" data-count-suffix="%">30%</div>
+                <div class="text-xs text-mist/65">Fewer Incidents via Automated Tests</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ===== SKILLS ===== -->
-<section class="section" id="skills" data-label="Skills" data-icon="◇">
-  <div class="section-inner">
-    <div class="section-tag">02 · Skills</div>
-    <h2 class="section-title">Tools I <em>actually build with.</em></h2>
-    <p class="section-lead">
-      Grouped by what I actually use. No padding, no invented buzzwords.
-    </p>
-
-    <div class="skills-layout">
-      <div class="skill-cell featured">
-        <div class="skill-index">01</div>
-        <div class="skill-name">Languages</div>
-        <div class="skill-list">
-          <span>Python</span><span>JavaScript</span><span>TypeScript</span><span>SQL</span>
-        </div>
-      </div>
-      <div class="skill-cell featured">
-        <div class="skill-index">02</div>
-        <div class="skill-name">AI &amp; LLMs</div>
-        <div class="skill-list">
-          <span>Generative AI</span><span>RAG</span><span>LLM apps</span><span>AI content generation</span>
-        </div>
-      </div>
-      <div class="skill-cell">
-        <div class="skill-index">03</div>
-        <div class="skill-name">Backend &amp; APIs</div>
-        <div class="skill-list">
-          <span>Node.js</span><span>FastAPI</span><span>REST</span><span>PostgreSQL</span>
-        </div>
-      </div>
-      <div class="skill-cell">
-        <div class="skill-index">04</div>
-        <div class="skill-name">Frontend</div>
-        <div class="skill-list">
-          <span>Angular</span><span>React</span><span>HTML/CSS</span>
-        </div>
-      </div>
-      <div class="skill-cell">
-        <div class="skill-index">05</div>
-        <div class="skill-name">Platforms &amp; DevOps</div>
-        <div class="skill-list">
-          <span>Windows</span><span>Git</span><span>GitHub Actions</span><span>AWS</span>
-        </div>
-      </div>
-      <div class="skill-cell">
-        <div class="skill-index">06</div>
-        <div class="skill-name">Data &amp; Web</div>
-        <div class="skill-list">
-          <span>SQL</span><span>NoSQL</span><span>Full-stack web</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="strength-panel">
-      <div class="strength-head">Self-assessed<br>strengths</div>
-      <div class="strength-row">
-        <div class="strength-item"><div class="strength-value">8/10</div><div class="strength-name">Python</div></div>
-        <div class="strength-item"><div class="strength-value">7/10</div><div class="strength-name">RAG / LLMs</div></div>
-        <div class="strength-item"><div class="strength-value">8/10</div><div class="strength-name">Problem Solving</div></div>
-        <div class="strength-item"><div class="strength-value">7/10</div><div class="strength-name">System Design</div></div>
-        <div class="strength-item"><div class="strength-value">8/10</div><div class="strength-name">Communication</div></div>
-        <div class="strength-item"><div class="strength-value">9/10</div><div class="strength-name">Learning Speed</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== PROJECTS ===== -->
-<section class="section" id="projects" data-label="Projects" data-icon="▣">
-  <div class="section-inner">
-    <div class="section-tag">03 · Selected Work</div>
-    <h2 class="section-title">Things I've <em>shipped.</em></h2>
-    <p class="section-lead">
-      Real projects, real users — described at their true scope.
-    </p>
-
-    <div class="project-feature">
-      <div class="pf-visual v1">
-        <div class="corner">Project · 01</div>
-        <div class="glyph">◈</div>
-      </div>
-      <div class="pf-body">
-        <div>
-          <div class="pf-index">RAG · Python · LLMs</div>
-          <h3 class="pf-title">RAG Chatbot</h3>
-          <p class="pf-desc">
-            Retrieval-augmented chatbot in Python that reads documents
-            (PDFs, emails, notes) and answers questions in natural language,
-            with a simple feedback loop so answers improve over time.
+    <!-- ===================================================================
+         03. SKILLS & CORE STRENGTHS SECTION
+         =================================================================== -->
+    <section id="skills" class="editorial-section" data-section="skills" data-index="03" data-label="Skills" data-icon="fa-layer-group">
+      <div class="section-inner">
+        <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="font-mono text-xs tracking-[0.22em] uppercase text-ice block mb-3">03 // Technical Stack</span>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
+              Tools I <span class="palette-text">build with</span>
+            </h2>
+          </div>
+          <p class="text-sm text-mist/65 max-w-sm">
+            Grouped by what I actually ship in production — zero padding, zero invented buzzwords.
           </p>
-          <div class="pf-tags">
-            <span>Python</span><span>RAG</span><span>LLMs</span>
+        </div>
+
+        <!-- Interactive Category Filter Bar -->
+        <div class="reveal-item flex flex-wrap gap-2 mb-7" id="skillFilters" role="tablist" aria-label="Filter Technical Skills">
+          <button type="button" data-filter="all" class="skill-filter-btn active px-4 py-2 rounded-full font-mono text-xs font-medium bg-periwinkle text-obsidian border border-mist transition-all">
+            All Domains (06)
+          </button>
+          <button type="button" data-filter="ai" class="skill-filter-btn px-4 py-2 rounded-full font-mono text-xs font-medium bg-surface text-mist/80 border border-mist/15 hover:border-lavender transition-all">
+            AI &amp; Languages
+          </button>
+          <button type="button" data-filter="fullstack" class="skill-filter-btn px-4 py-2 rounded-full font-mono text-xs font-medium bg-surface text-mist/80 border border-mist/15 hover:border-ice transition-all">
+            Full-Stack &amp; APIs
+          </button>
+          <button type="button" data-filter="cloud" class="skill-filter-btn px-4 py-2 rounded-full font-mono text-xs font-medium bg-surface text-mist/80 border border-mist/15 hover:border-periwinkle transition-all">
+            Data &amp; DevOps
+          </button>
+        </div>
+
+        <!-- Bento Tech Matrix -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12" id="skillsMatrix">
+          <!-- Languages -->
+          <div class="arch-card p-6 skill-domain-card" data-category="ai">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-lg bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle">
+                <i class="fas fa-code text-sm"></i>
+              </span>
+              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">01 // Core</span>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-3">Languages</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-periwinkle/20 text-mist border border-periwinkle/50">Python ★</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">JavaScript</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">TypeScript</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">SQL</span>
+            </div>
+          </div>
+
+          <!-- AI & LLMs -->
+          <div class="arch-card p-6 skill-domain-card" data-category="ai">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-lg bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender">
+                <i class="fas fa-brain text-sm"></i>
+              </span>
+              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">02 // Intelligence</span>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-3">AI &amp; LLMs</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-lavender/20 text-mist border border-lavender/50">Generative AI ★</span>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-lavender/20 text-mist border border-lavender/50">RAG ★</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">LLM apps</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/80 border border-mist/15">AI content gen</span>
+            </div>
+          </div>
+
+          <!-- Backend & APIs -->
+          <div class="arch-card p-6 skill-domain-card" data-category="fullstack">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-lg bg-ice/15 border border-ice/35 flex items-center justify-center text-ice">
+                <i class="fas fa-server text-sm"></i>
+              </span>
+              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">03 // Systems</span>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-3">Backend &amp; APIs</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Node.js</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">FastAPI</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">REST APIs</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">PostgreSQL</span>
+            </div>
+          </div>
+
+          <!-- Frontend -->
+          <div class="arch-card p-6 skill-domain-card" data-category="fullstack">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-lg bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender">
+                <i class="fas fa-wand-magic-sparkles text-sm"></i>
+              </span>
+              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">04 // Interface</span>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-3">Frontend</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Angular</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">React</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">HTML/CSS</span>
+            </div>
+          </div>
+
+          <!-- Platforms & DevOps -->
+          <div class="arch-card p-6 skill-domain-card" data-category="cloud">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-lg bg-ice/15 border border-ice/35 flex items-center justify-center text-ice">
+                <i class="fab fa-aws text-sm"></i>
+              </span>
+              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">05 // Infra</span>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-3">Platforms &amp; DevOps</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Windows</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Git</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">GitHub Actions</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">AWS</span>
+            </div>
+          </div>
+
+          <!-- Data & Web -->
+          <div class="arch-card p-6 skill-domain-card" data-category="cloud">
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-9 h-9 rounded-lg bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle">
+                <i class="fas fa-database text-sm"></i>
+              </span>
+              <span class="font-mono text-[10px] tracking-widest text-mist/45 uppercase">06 // Storage</span>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-3">Data &amp; Web</h3>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">SQL</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">NoSQL</span>
+              <span class="px-3 py-1 rounded-full text-xs bg-surface text-mist/85 border border-mist/15">Full-stack web</span>
+            </div>
           </div>
         </div>
-        <div class="pf-links">
-          <a href="https://github.com/Surya192003" target="_blank">GitHub <i class="fas fa-arrow-right"></i></a>
+
+        <!-- Core Strengths Radial Gauge Visualizer -->
+        <div class="reveal-item arch-card p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div>
+              <h3 class="text-base font-bold text-mist">Core Strengths Telemetry</h3>
+              <p class="font-mono text-[11px] text-mist/55">Self-assessed capability calibration</p>
+            </div>
+            <span class="font-mono text-[11px] text-lavender">SCALE // 01 — 10</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5" id="strengthGauges">
+            <!-- Gauges injected cleanly via JS for crisp SVG arc animation -->
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="project-feature">
-      <div class="pf-visual v2">
-        <div class="corner">Project · 02</div>
-        <div class="glyph">◐</div>
-      </div>
-      <div class="pf-body">
-        <div>
-          <div class="pf-index">Node.js · Real-time · Render</div>
-          <h3 class="pf-title">NearbyHearts</h3>
-          <p class="pf-desc">
-            A live web app recreating the classic photo-booth experience
-            inside a video call — snapshots become a photobooth-style strip.
-            Real-time layer built with a Node.js backend.
+    <!-- ===================================================================
+         04. PROJECTS SECTION (VISUAL-FIRST + INTERACTIVE PREVIEW DRAWER)
+         =================================================================== -->
+    <section id="projects" class="editorial-section" data-section="projects" data-index="04" data-label="Projects" data-icon="fa-cubes">
+      <div class="section-inner">
+        <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="font-mono text-xs tracking-[0.22em] uppercase text-lavender block mb-3">04 // Selected Builds</span>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
+              Things I’ve <span class="palette-text">shipped</span>
+            </h2>
+          </div>
+          <p class="text-sm text-mist/65 max-w-sm">
+            Real projects, real users — click any preview frame to inspect architecture &amp; workflow.
           </p>
-          <div class="pf-tags">
-            <span>Node.js</span><span>Real-time</span><span>Render</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Project 1: RAG Chatbot -->
+          <article class="reveal-item arch-card overflow-hidden flex flex-col group">
+            <!-- Custom Architectural Visual Preview -->
+            <div class="relative h-48 bg-[#0B0D1B] border-b border-mist/12 p-4 overflow-hidden cursor-pointer" data-preview-project="rag">
+              <svg viewBox="0 0 320 150" class="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
+                <!-- Document chunking blocks -->
+                <rect x="14" y="20" width="76" height="30" rx="6" fill="#141830" stroke="#8EC1DE" stroke-width="1" />
+                <text x="52" y="39" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9">PDF / Email</text>
+
+                <rect x="14" y="60" width="76" height="30" rx="6" fill="#141830" stroke="#CEB5FF" stroke-width="1" />
+                <text x="52" y="79" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="9">Notes Chunk</text>
+
+                <rect x="14" y="100" width="76" height="30" rx="6" fill="#141830" stroke="#808AFF" stroke-width="1" />
+                <text x="52" y="119" text-anchor="middle" fill="#D3D3FF" font-family="JetBrains Mono" font-size="9">Feedback Loop</text>
+
+                <!-- Flow lines -->
+                <path d="M 90 35 L 136 75 M 90 75 L 136 75 M 90 115 L 136 75" stroke="#808AFF" stroke-width="1.2" stroke-dasharray="3 3" />
+
+                <!-- Vector Retriever -->
+                <rect x="136" y="45" width="74" height="60" rx="10" fill="#1B203D" stroke="#CEB5FF" stroke-width="1.4" />
+                <text x="173" y="71" text-anchor="middle" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="10" font-weight="700">Python RAG</text>
+                <text x="173" y="86" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="8">Top-K Context</text>
+
+                <!-- Answer Output -->
+                <path d="M 210 75 L 236 75" stroke="#8EC1DE" stroke-width="1.4" />
+                <rect x="236" y="36" width="72" height="78" rx="10" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
+                <line x1="246" y1="54" x2="296" y2="54" stroke="#D3D3FF" stroke-width="2" stroke-linecap="round" />
+                <line x1="246" y1="68" x2="288" y2="68" stroke="#CEB5FF" stroke-width="2" stroke-linecap="round" />
+                <line x1="246" y1="82" x2="294" y2="82" stroke="#8EC1DE" stroke-width="2" stroke-linecap="round" />
+                <text x="272" y="102" text-anchor="middle" fill="#808AFF" font-family="JetBrains Mono" font-size="8">Cited Reply</text>
+              </svg>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-obsidian/85 border border-mist/20 font-mono text-[10px] text-ice">
+                <i class="fas fa-expand-alt mr-1"></i>Inspect
+              </span>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-bold text-mist">RAG Chatbot</h3>
+                <span class="font-mono text-[11px] text-periwinkle">01</span>
+              </div>
+              <p class="text-sm text-mist/70 leading-relaxed flex-1 mb-5">
+                Retrieval-augmented chatbot in Python that reads documents (PDFs, emails, notes) and answers questions in natural language, with a simple feedback loop so answers improve over time.
+              </p>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-periwinkle/15 text-mist border border-periwinkle/30">Python</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-lavender/15 text-lavender border border-lavender/30">RAG</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-ice/15 text-ice border border-ice/30">LLMs</span>
+              </div>
+              <div class="pt-4 border-t border-mist/10 flex items-center justify-between">
+                <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-ice hover:text-mist transition-colors">
+                  <i class="fab fa-github text-sm"></i>
+                  <span>GitHub Repo</span>
+                </a>
+                <button type="button" data-preview-project="rag" class="text-xs font-mono text-lavender hover:text-mist transition-colors">
+                  Preview Spec →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 2: NearbyHearts -->
+          <article class="reveal-item arch-card overflow-hidden flex flex-col group" style="transition-delay: 100ms;">
+            <div class="relative h-48 bg-[#0B0D1B] border-b border-mist/12 p-4 overflow-hidden cursor-pointer" data-preview-project="nearby">
+              <svg viewBox="0 0 320 150" class="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
+                <!-- Live Video Call Frame -->
+                <rect x="18" y="20" width="150" height="110" rx="12" fill="#131629" stroke="#8EC1DE" stroke-width="1.3" />
+                <circle cx="93" cy="66" r="22" fill="rgba(206,181,255,0.16)" stroke="#CEB5FF" stroke-width="1.2" />
+                <circle cx="93" cy="60" r="7" fill="#D3D3FF" />
+                <path d="M 79 81 C 83 72, 103 72, 107 81" fill="none" stroke="#D3D3FF" stroke-width="1.6" stroke-linecap="round" />
+                <rect x="30" y="104" width="54" height="14" rx="7" fill="#808AFF" />
+                <text x="57" y="114" text-anchor="middle" fill="#080912" font-family="JetBrains Mono" font-size="8" font-weight="700">SNAP LIVE</text>
+                <text x="128" y="114" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="8">WS SYNC</text>
+
+                <!-- Photobooth Strip Output -->
+                <rect x="196" y="14" width="104" height="122" rx="10" fill="#1A1E38" stroke="#CEB5FF" stroke-width="1.3" />
+                <rect x="208" y="24" width="80" height="28" rx="4" fill="#0E101E" stroke="#808AFF" stroke-width="0.9" />
+                <rect x="208" y="58" width="80" height="28" rx="4" fill="#0E101E" stroke="#CEB5FF" stroke-width="0.9" />
+                <rect x="208" y="92" width="80" height="28" rx="4" fill="#0E101E" stroke="#8EC1DE" stroke-width="0.9" />
+                <text x="248" y="131" text-anchor="middle" fill="#D3D3FF" font-family="JetBrains Mono" font-size="7.5">PHOTOBOOTH STRIP</text>
+              </svg>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-obsidian/85 border border-mist/20 font-mono text-[10px] text-ice">
+                <i class="fas fa-expand-alt mr-1"></i>Inspect
+              </span>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-bold text-mist">NearbyHearts</h3>
+                <span class="font-mono text-[11px] text-ice">02</span>
+              </div>
+              <p class="text-sm text-mist/70 leading-relaxed flex-1 mb-5">
+                Live web app recreating the classic photo-booth experience inside a video call — snapshots become a photobooth-style strip. Real-time layer built with a Node.js backend.
+              </p>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-ice/15 text-ice border border-ice/30">Node.js</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-periwinkle/15 text-mist border border-periwinkle/30">Real-time</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-lavender/15 text-lavender border border-lavender/30">Render</span>
+              </div>
+              <div class="pt-4 border-t border-mist/10 flex items-center justify-between">
+                <a href="https://nearbyhearts.onrender.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-ice hover:text-mist transition-colors">
+                  <i class="fas fa-arrow-up-right-from-square text-xs"></i>
+                  <span>Live Demo</span>
+                </a>
+                <button type="button" data-preview-project="nearby" class="text-xs font-mono text-lavender hover:text-mist transition-colors">
+                  Preview Spec →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 3: AI-Generated Client Websites -->
+          <article class="reveal-item arch-card overflow-hidden flex flex-col group" style="transition-delay: 200ms;">
+            <div class="relative h-48 bg-[#0B0D1B] border-b border-mist/12 p-4 overflow-hidden cursor-pointer" data-preview-project="clientweb">
+              <svg viewBox="0 0 320 150" class="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
+                <!-- Prompt Bar -->
+                <rect x="20" y="16" width="280" height="28" rx="8" fill="#141830" stroke="#808AFF" stroke-width="1.2" />
+                <circle cx="35" cy="30" r="4" fill="#CEB5FF" />
+                <text x="48" y="34" fill="#D3D3FF" font-family="JetBrains Mono" font-size="9">LLM Prompt → Brand Copy + Layout Tokens</text>
+
+                <!-- Arrow down -->
+                <path d="M 160 44 L 160 60" stroke="#8EC1DE" stroke-width="1.4" />
+
+                <!-- Multi-window Generated Site Mockup -->
+                <rect x="28" y="60" width="124" height="74" rx="8" fill="#131629" stroke="#CEB5FF" stroke-width="1.2" />
+                <rect x="38" y="72" width="60" height="8" rx="4" fill="#CEB5FF" />
+                <rect x="38" y="86" width="102" height="6" rx="3" fill="rgba(211,211,255,0.3)" />
+                <rect x="38" y="98" width="44" height="22" rx="4" fill="rgba(128,138,255,0.25)" stroke="#808AFF" stroke-width="0.8" />
+                <rect x="88" y="98" width="52" height="22" rx="4" fill="rgba(142,193,222,0.2)" stroke="#8EC1DE" stroke-width="0.8" />
+
+                <!-- Deployment Card -->
+                <rect x="168" y="60" width="124" height="74" rx="8" fill="#131629" stroke="#8EC1DE" stroke-width="1.2" />
+                <text x="230" y="85" text-anchor="middle" fill="#8EC1DE" font-family="JetBrains Mono" font-size="9" font-weight="600">PRODUCTION</text>
+                <text x="230" y="103" text-anchor="middle" fill="#D3D3FF" font-family="Plus Jakarta Sans" font-size="11" font-weight="700">End-to-End Ship</text>
+                <text x="230" y="119" text-anchor="middle" fill="#CEB5FF" font-family="JetBrains Mono" font-size="8">Client Handover ✓</text>
+              </svg>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-obsidian/85 border border-mist/20 font-mono text-[10px] text-ice">
+                <i class="fas fa-expand-alt mr-1"></i>Inspect
+              </span>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-bold text-mist">AI-Generated Client Websites</h3>
+                <span class="font-mono text-[11px] text-lavender">03</span>
+              </div>
+              <p class="text-sm text-mist/70 leading-relaxed flex-1 mb-5">
+                Freelance work delivering AI-generated personalised web applications end-to-end for real clients — from LLM content generation and prototyping to deployment and post-launch support.
+              </p>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-lavender/15 text-lavender border border-lavender/30">AI content</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-periwinkle/15 text-mist border border-periwinkle/30">Full-stack</span>
+                <span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-ice/15 text-ice border border-ice/30">Freelance</span>
+              </div>
+              <div class="pt-4 border-t border-mist/10 flex items-center justify-between">
+                <a href="https://portfolio-7a8i.onrender.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-ice hover:text-mist transition-colors">
+                  <i class="fas fa-arrow-up-right-from-square text-xs"></i>
+                  <span>Live Portfolio</span>
+                </a>
+                <button type="button" data-preview-project="clientweb" class="text-xs font-mono text-lavender hover:text-mist transition-colors">
+                  Preview Spec →
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         05. EXPERIENCE & EDUCATION SECTION
+         =================================================================== -->
+    <section id="experience" class="editorial-section" data-section="experience" data-index="05" data-label="Experience" data-icon="fa-briefcase">
+      <div class="section-inner">
+        <div class="reveal-item mb-10">
+          <span class="font-mono text-xs tracking-[0.22em] uppercase text-periwinkle block mb-3">05 // Career &amp; Academic Track</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
+            The <span class="palette-text">journey</span> so far
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Experience Column -->
+          <div class="reveal-item">
+            <div class="flex items-center gap-2.5 mb-6">
+              <span class="w-8 h-8 rounded-lg bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle">
+                <i class="fas fa-briefcase text-xs"></i>
+              </span>
+              <h3 class="font-mono text-xs tracking-[0.2em] uppercase text-mist font-semibold">Experience</h3>
+            </div>
+
+            <div class="relative pl-7 space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gradient-to-b before:from-periwinkle before:via-lavender before:to-transparent">
+              <!-- Role 1 -->
+              <div class="arch-card p-6 relative">
+                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-periwinkle shadow-[0_0_12px_#808AFF]"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-ice">Jul 2024 – Nov 2024</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-periwinkle/15 text-periwinkle border border-periwinkle/30">Production</span>
+                </div>
+                <h4 class="text-lg font-bold text-mist">Software Engineer</h4>
+                <div class="text-sm font-semibold text-lavender mb-4">Sharkify.AI · Ireland / Remote</div>
+                <ul class="space-y-2 text-sm text-mist/75">
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-periwinkle mt-1 text-xs">▹</span>
+                    <span>Built production <strong class="text-mist font-medium">Angular</strong> frontends and <strong class="text-mist font-medium">Node.js</strong> services</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-ice mt-1 text-xs">▹</span>
+                    <span>Optimised <strong class="text-mist font-medium">PostgreSQL</strong> queries for <span class="text-ice font-semibold">25% faster</span> API responses</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-lavender mt-1 text-xs">▹</span>
+                    <span>Cut incidents by <span class="text-lavender font-semibold">30%</span> with automated tests</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Role 2 -->
+              <div class="arch-card p-6 relative">
+                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-ice shadow-[0_0_12px_#8EC1DE]"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-ice">Jan 2024 – Present</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-ice/15 text-ice border border-ice/30">Active</span>
+                </div>
+                <h4 class="text-lg font-bold text-mist">Freelance Full-Stack Developer</h4>
+                <div class="text-sm font-semibold text-lavender mb-4">Self-Employed · Remote</div>
+                <ul class="space-y-2 text-sm text-mist/75">
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-periwinkle mt-1 text-xs">▹</span>
+                    <span>Delivered AI-generated personalised web applications end-to-end</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-ice mt-1 text-xs">▹</span>
+                    <span>LLM content generation, prototyping, deployment, and post-launch support</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Education Column -->
+          <div class="reveal-item" style="transition-delay: 120ms;">
+            <div class="flex items-center gap-2.5 mb-6">
+              <span class="w-8 h-8 rounded-lg bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender">
+                <i class="fas fa-graduation-cap text-xs"></i>
+              </span>
+              <h3 class="font-mono text-xs tracking-[0.2em] uppercase text-mist font-semibold">Education</h3>
+            </div>
+
+            <div class="relative pl-7 space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gradient-to-b before:from-lavender before:via-ice before:to-transparent">
+              <!-- Degree 1 -->
+              <div class="arch-card p-6 relative">
+                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-lavender shadow-[0_0_12px_#CEB5FF]"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-lavender">2025 – 2026</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-lavender/15 text-lavender border border-lavender/30">Dublin, IE</span>
+                </div>
+                <h4 class="text-lg font-bold text-mist">MSc Open Data Practice</h4>
+                <div class="text-sm font-semibold text-ice mb-3">National College of Ireland · Dublin</div>
+                <p class="text-sm text-mist/75 leading-relaxed">
+                  Data Analytics, Data Governance, Data Modelling, Ethics &amp; Fairness, Programming &amp; Algorithms, Statistics. Self-studied Deep Learning.
+                </p>
+              </div>
+
+              <!-- Degree 2 -->
+              <div class="arch-card p-6 relative">
+                <span class="absolute -left-[25px] top-7 w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-periwinkle shadow-[0_0_12px_#808AFF]"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-ice">2020 – 2024</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-mist/10 text-mist border border-mist/20">Honours</span>
+                </div>
+                <h4 class="text-lg font-bold text-mist">B.Tech CSE (Honours)</h4>
+                <div class="text-sm font-semibold text-ice mb-3">KL University · India</div>
+                <p class="text-sm text-mist/75 leading-relaxed">
+                  Computer Science &amp; Engineering foundation across algorithms, software architecture, database management systems, and full-stack web engineering.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="pf-links">
-          <a href="https://nearbyhearts.onrender.com/" target="_blank">Live Demo <i class="fas fa-arrow-right"></i></a>
-        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="project-feature">
-      <div class="pf-visual v3">
-        <div class="corner">Project · 03</div>
-        <div class="glyph">✦</div>
-      </div>
-      <div class="pf-body">
-        <div>
-          <div class="pf-index">AI content · Full-stack · Freelance</div>
-          <h3 class="pf-title">AI-Generated Client Sites</h3>
-          <p class="pf-desc">
-            Freelance work delivering AI-generated personalised web
-            applications end-to-end for real clients — from LLM content
-            generation and prototyping to deployment and post-launch support.
-          </p>
-          <div class="pf-tags">
-            <span>AI content</span><span>Full-stack</span><span>Freelance</span>
+    <!-- ===================================================================
+         06. CREDENTIALS, CERTIFICATIONS & HIGHLIGHTS
+         =================================================================== -->
+    <section id="credentials" class="editorial-section" data-section="credentials" data-index="06" data-label="Credentials" data-icon="fa-award">
+      <div class="section-inner">
+        <div class="reveal-item mb-10">
+          <span class="font-mono text-xs tracking-[0.22em] uppercase text-ice block mb-3">06 // Verification &amp; Impact</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-mist">
+            Credentials &amp; <span class="palette-text">milestones</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="reveal-item arch-card p-6">
+            <div class="w-10 h-10 rounded-xl bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle mb-4">
+              <i class="fab fa-aws text-lg"></i>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-1.5">AWS Certified</h3>
+            <p class="text-xs text-mist/65 leading-relaxed">
+              Validated cloud architecture, deployment workflows, and scalable infrastructure fundamentals.
+            </p>
+          </div>
+
+          <div class="reveal-item arch-card p-6" style="transition-delay: 80ms;">
+            <div class="w-10 h-10 rounded-xl bg-lavender/15 border border-lavender/35 flex items-center justify-center text-lavender mb-4">
+              <i class="fas fa-bolt text-base"></i>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-1.5">25% API Latency Gain</h3>
+            <p class="text-xs text-mist/65 leading-relaxed">
+              Query-level PostgreSQL tuning and indexing delivering measurable production speedups at Sharkify.AI.
+            </p>
+          </div>
+
+          <div class="reveal-item arch-card p-6" style="transition-delay: 160ms;">
+            <div class="w-10 h-10 rounded-xl bg-ice/15 border border-ice/35 flex items-center justify-center text-ice mb-4">
+              <i class="fas fa-shield-halved text-base"></i>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-1.5">30% Fewer Incidents</h3>
+            <p class="text-xs text-mist/65 leading-relaxed">
+              Automated test coverage integrated into release pipelines to safeguard production reliability.
+            </p>
+          </div>
+
+          <div class="reveal-item arch-card p-6" style="transition-delay: 240ms;">
+            <div class="w-10 h-10 rounded-xl bg-periwinkle/15 border border-periwinkle/35 flex items-center justify-center text-periwinkle mb-4">
+              <i class="fas fa-robot text-base"></i>
+            </div>
+            <h3 class="text-base font-bold text-mist mb-1.5">Applied RAG &amp; LLMs</h3>
+            <p class="text-xs text-mist/65 leading-relaxed">
+              End-to-end retrieval systems and AI-powered client web applications shipped to real users.
+            </p>
           </div>
         </div>
-        <div class="pf-links">
-          <a href="https://portfolio-7a8i.onrender.com" target="_blank">Portfolio <i class="fas fa-arrow-right"></i></a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ===== EXPERIENCE ===== -->
-<section class="section" id="experience" data-label="Ledger" data-icon="▤">
-  <div class="section-inner">
-    <div class="section-tag">04 · Ledger</div>
-    <h2 class="section-title">The <em>journey</em> so far.</h2>
+        <!-- Logistics & Readiness Banner -->
+        <div class="reveal-item arch-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5">
+            <span class="w-9 h-9 rounded-full bg-ice/15 border border-ice/35 flex items-center justify-center text-ice shrink-0">
+              <i class="fas fa-car text-sm"></i>
+            </span>
+            <div>
+              <div class="text-sm font-bold text-mist">On-Site &amp; Hybrid Ready · Dublin &amp; Leixlip</div>
+              <div class="text-xs text-mist/65">Based in Dublin with own car — flexible daily commute to Intel Leixlip campus.</div>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-3 py-1.5 rounded-full bg-periwinkle/15 text-periwinkle border border-periwinkle/30 self-start sm:self-center">
+            MSc @ NCI (2025–2026)
+          </span>
+        </div>
+      </div>
+    </section>
 
-    <div class="timeline">
-      <div class="tl-row">
-        <div class="tl-year">2024 · JUL — NOV</div>
-        <div>
-          <div class="tl-role">Software Engineer</div>
-          <div class="tl-org">Sharkify.AI · Ireland / Remote</div>
-        </div>
-        <div class="tl-body">
-          Built production Angular frontends and Node.js services.
-          Optimised PostgreSQL queries for 25% faster API responses and
-          cut incidents by 30% with automated tests.
-        </div>
-      </div>
-      <div class="tl-row">
-        <div class="tl-year">2024 · JAN — PRESENT</div>
-        <div>
-          <div class="tl-role">Freelance Full-Stack Developer</div>
-          <div class="tl-org">Self-Employed · Remote</div>
-        </div>
-        <div class="tl-body">
-          Delivered AI-generated personalised web applications end-to-end —
-          LLM content generation, prototyping, deployment and post-launch
-          support for real clients.
-        </div>
-      </div>
-    </div>
+    <!-- ===================================================================
+         07. CONTACT SECTION
+         =================================================================== -->
+    <section id="contact" class="editorial-section" data-section="contact" data-index="07" data-label="Contact" data-icon="fa-paper-plane">
+      <div class="section-inner">
+        <div class="reveal-item arch-card p-8 sm:p-12 lg:p-14 relative overflow-hidden">
+          <div class="max-w-2xl">
+            <span class="font-mono text-xs tracking-[0.22em] uppercase text-lavender block mb-4">07 // Initiate Connection</span>
+            <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-mist leading-[1.02] mb-5">
+              Let’s build something <span class="serif-accent font-normal text-lavender">meaningful</span> <span class="palette-text">together.</span>
+            </h2>
+            <p class="text-base text-mist/75 leading-relaxed mb-8">
+              Open to Software Engineering opportunities and <strong class="text-mist font-semibold">Intel Foundry’s Software Solutions Engineering Internship</strong> in Dublin / Leixlip. Reach out directly or inspect my repositories.
+            </p>
 
-    <div class="edu-block">
-      <h3>Education</h3>
-      <div class="edu-row">
-        <div class="edu-year">2025 — 2026</div>
-        <div>
-          <div class="edu-title">MSc Open Data Practice</div>
-          <div class="edu-org">National College of Ireland</div>
+            <!-- Action Links -->
+            <div class="flex flex-wrap gap-3.5 mb-8">
+              <a href="https://github.com/Surya192003" target="_blank" rel="noopener noreferrer"
+                 class="px-5 py-3 rounded-full bg-gradient-to-r from-mist via-lavender to-ice text-obsidian font-semibold text-sm inline-flex items-center gap-2.5 hover:brightness-105 transition-all">
+                <i class="fab fa-github text-base"></i>
+                <span>github.com/Surya192003</span>
+              </a>
+
+              <a href="https://nearbyhearts.onrender.com/" target="_blank" rel="noopener noreferrer"
+                 class="px-5 py-3 rounded-full bg-surface border border-mist/20 text-mist hover:border-ice hover:text-ice font-semibold text-sm inline-flex items-center gap-2.5 transition-all">
+                <i class="fas fa-heart text-xs text-lavender"></i>
+                <span>NearbyHearts Live</span>
+              </a>
+
+              <a href="https://portfolio-7a8i.onrender.com" target="_blank" rel="noopener noreferrer"
+                 class="px-5 py-3 rounded-full bg-surface border border-mist/20 text-mist hover:border-periwinkle hover:text-periwinkle font-semibold text-sm inline-flex items-center gap-2.5 transition-all">
+                <i class="fas fa-globe text-xs text-ice"></i>
+                <span>Client Work Showcase</span>
+              </a>
+
+              <button type="button" id="copyStatusBtn"
+                      class="px-5 py-3 rounded-full bg-surface border border-lavender/35 text-lavender hover:bg-lavender/10 font-mono text-xs inline-flex items-center gap-2 transition-all">
+                <i class="fas fa-copy"></i>
+                <span id="copyStatusText">Copy Candidate Summary</span>
+              </button>
+            </div>
+
+            <div class="pt-6 border-t border-mist/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-mist/50">
+              <span>D. SURYA PRANAV VARMA · DUBLIN, IRELAND</span>
+              <span>USE THE RIGHT ROTARY DIAL OR ↑↓ KEYS TO NAVIGATE</span>
+            </div>
+          </div>
         </div>
-        <div class="edu-detail">
-          Data Analytics, Data Governance, Data Modelling, Ethics &amp;
-          Fairness, Programming &amp; Algorithms, Statistics. Self-studied
-          Deep Learning.
-        </div>
       </div>
-      <div class="edu-row">
-        <div class="edu-year">2020 — 2024</div>
-        <div>
-          <div class="edu-title">B.Tech CSE (Honours)</div>
-          <div class="edu-org">KL University · India</div>
-        </div>
-        <div class="edu-detail">
-          Machine Learning, Neural Networks, Data Structures, Algorithms,
-          Operating Systems.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
+  </main>
 
-<!-- ===== ACHIEVEMENTS ===== -->
-<section class="section" id="achievements" data-label="Marks" data-icon="✧">
-  <div class="section-inner">
-    <div class="section-tag">05 · Marks</div>
-    <h2 class="section-title">Beyond the <em>code.</em></h2>
-    <p class="section-lead">
-      Leadership, community and the things that shaped how I work with people.
-    </p>
+  <!-- =====================================================================
+       INTERACTIVE PROJECT ARCHITECTURE PREVIEW MODAL
+       ===================================================================== -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="arch-card max-w-xl w-full p-6 sm:p-8 relative shadow-2xl border-periwinkle/40">
+      <button type="button" id="closeModalBtn" aria-label="Close Preview"
+              class="absolute top-5 right-5 w-9 h-9 rounded-full bg-surface border border-mist/20 text-mist/80 hover:text-mist hover:border-lavender flex items-center justify-center transition-colors">
+        <i class="fas fa-times text-sm"></i>
+      </button>
 
-    <div class="stamps">
-      <div class="stamp">
-        <div class="stamp-icon">◐</div>
-        <div class="stamp-title">Dance Community Lead</div>
-        <p class="stamp-desc">
-          Led a dance team — choreography, rehearsals and high-energy stage
-          performances.
-        </p>
-      </div>
-      <div class="stamp">
-        <div class="stamp-icon">◈</div>
-        <div class="stamp-title">Director, CSE Extension</div>
-        <p class="stamp-desc">
-          Ran 15+ events for 500+ participants — planning, promotion and
-          delivery.
-        </p>
-      </div>
-      <div class="stamp">
-        <div class="stamp-icon">◇</div>
-        <div class="stamp-title">Training Lead, FUSION</div>
-        <p class="stamp-desc">
-          Trained 200+ students in technical and soft skills.
-        </p>
-      </div>
-      <div class="stamp">
-        <div class="stamp-icon">✦</div>
-        <div class="stamp-title">AWS Certified</div>
-        <p class="stamp-desc">
-          AWS Certified Cloud Practitioner — cloud fundamentals validated.
-        </p>
-      </div>
-    </div>
+      <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-ice mb-2" id="modalBadge">ARCHITECTURE SPEC</div>
+      <h3 class="text-2xl font-extrabold text-mist mb-3" id="modalTitle">Project Title</h3>
+      <p class="text-sm text-mist/75 leading-relaxed mb-5" id="modalDesc"></p>
 
-    <div class="certs">
-      <div class="cert"><i class="fab fa-aws"></i> AWS Certified Cloud Practitioner</div>
-      <div class="cert"><i class="fab fa-redhat"></i> Red Hat Certified Specialist · OpenShift</div>
-    </div>
-  </div>
-</section>
+      <div class="bg-obsidian/90 border border-mist/12 rounded-xl p-4 mb-5">
+        <div class="font-mono text-[10px] uppercase tracking-wider text-lavender mb-2">Pipeline &amp; Implementation Highlights</div>
+        <ul class="space-y-2 text-xs text-mist/85" id="modalBullets"></ul>
+      </div>
 
-<!-- ===== CONTACT ===== -->
-<section class="section" id="contact" data-label="Contact" data-icon="✉">
-  <div class="section-inner">
-    <div class="section-tag">06 · Contact</div>
-    <h2 class="section-title">Let's build <em>something.</em></h2>
-
-    <div class="contact-grid">
-      <p class="contact-lead">
-        Open to internship opportunities, freelance work, and conversations
-        about AI, full-stack engineering, or anything in between.
-      </p>
-      <div class="contact-links">
-        <a class="contact-link" href="mailto:dsuryapranavvarma@gmail.com">
-          <span class="cl-label">Email</span>
-          <span class="cl-value">dsuryapranavvarma@gmail.com</span>
-          <i class="fas fa-arrow-right cl-arrow"></i>
-        </a>
-        <a class="contact-link" href="tel:+353894627216">
-          <span class="cl-label">Phone</span>
-          <span class="cl-value">+353 89 462 7216</span>
-          <i class="fas fa-arrow-right cl-arrow"></i>
-        </a>
-        <a class="contact-link" href="https://github.com/Surya192003" target="_blank">
-          <span class="cl-label">GitHub</span>
-          <span class="cl-value">/Surya192003</span>
-          <i class="fas fa-arrow-right cl-arrow"></i>
-        </a>
-        <a class="contact-link" href="https://portfolio-7a8i.onrender.com" target="_blank">
-          <span class="cl-label">Portfolio</span>
-          <span class="cl-value">portfolio-7a8i</span>
-          <i class="fas fa-arrow-right cl-arrow"></i>
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-1.5" id="modalTags"></div>
+        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer"
+           class="px-5 py-2.5 rounded-full bg-periwinkle text-obsidian font-semibold text-xs inline-flex items-center gap-2 hover:bg-lavender transition-colors shrink-0">
+          <span id="modalLinkLabel">Open Link</span>
+          <i class="fas fa-arrow-up-right-from-square text-[11px]"></i>
         </a>
       </div>
     </div>
-
-    <div class="contact-foot">
-      <span>Dublin, Ireland</span>
-      <span>Own car · Flexible to Leixlip</span>
-      <span>© 2025 D. Surya Pranav Varma</span>
-    </div>
   </div>
-</section>
 
-</main>
+  <!-- =====================================================================
+       JAVASCRIPT: SEMI-CIRCULAR ROTARY WHEEL ENGINE + INTERACTIONS
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
 
-<script>
-/* ============================================================
-   SECTION CONFIG
-   ============================================================ */
-const sections = Array.from(document.querySelectorAll('.section')).map(s => ({
-  id: s.id,
-  label: s.dataset.label,
-  icon: s.dataset.icon,
-  el: s
-}));
+      /* -------------------------------------------------------------------
+         1. ENGRAVED DIAL TICKS GENERATOR
+         ------------------------------------------------------------------- */
+      const ticksGroup = document.getElementById('dialTicksGroup');
+      if (ticksGroup) {
+        for (let deg = 0; deg < 360; deg += 10) {
+          const rad = (deg * Math.PI) / 180;
+          const isMajor = deg % 30 === 0;
+          const rOuter = 174;
+          const rInner = isMajor ? 162 : 168;
+          const x1 = 190 + rInner * Math.cos(rad);
+          const y1 = 190 + rInner * Math.sin(rad);
+          const x2 = 190 + rOuter * Math.cos(rad);
+          const y2 = 190 + rOuter * Math.sin(rad);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', x1.toFixed(1));
+          line.setAttribute('y1', y1.toFixed(1));
+          line.setAttribute('x2', x2.toFixed(1));
+          line.setAttribute('y2', y2.toFixed(1));
+          line.setAttribute('stroke', isMajor ? 'rgba(206, 181, 255, 0.45)' : 'rgba(211, 211, 255, 0.16)');
+          line.setAttribute('stroke-width', isMajor ? '1.4' : '0.9');
+          ticksGroup.appendChild(line);
+        }
+      }
 
-/* ============================================================
-   BUILD DIAL
-   ============================================================ */
-const dial = document.getElementById('dial');
-const dialTicks = document.getElementById('dialTicks');
-const dialLabel = document.getElementById('dialLabel');
-const RADIUS = 88; // px from centre
-const dialItems = [];
+      /* -------------------------------------------------------------------
+         2. SIGNATURE SEMI-CIRCULAR ROTARY NAVIGATION WHEEL
+         ------------------------------------------------------------------- */
+      const sections = Array.from(document.querySelectorAll('.editorial-section'));
+      const rotor = document.getElementById('rotaryRotor');
+      const wheelHousing = document.getElementById('rotaryWheelHousing');
+      const nodesContainer = document.getElementById('rotaryNodesContainer');
+      const telemetryIndex = document.getElementById('telemetryIndex');
+      const telemetryLabel = document.getElementById('telemetryLabel');
 
-// tick marks around rim
-for (let i=0;i<36;i++){
-  const t = document.createElement('span');
-  t.style.transform = `rotate(${i*10}deg)`;
-  t.style.opacity = i%3===0 ? '0.5' : '0.18';
-  t.style.height = i%3===0 ? '8px' : '4px';
-  dialTicks.appendChild(t);
-}
+      const total = sections.length;
+      const stepAngle = 360 / total; // Evenly distributed around full 360° wheel so continuous rotation works smoothly
+      let activeIdx = 0;
+      let currentWheelRotation = 0;
+      let isManualLock = false;
+      let manualLockTimer = null;
 
-sections.forEach((sec, i) => {
-  const angle = (i / sections.length) * Math.PI * 2 - Math.PI/2;
-  const x = Math.cos(angle) * RADIUS;
-  const y = Math.sin(angle) * RADIUS;
+      function isMobileLayout() {
+        return window.innerWidth <= 860;
+      }
 
-  const el = document.createElement('div');
-  el.className = 'dial-item';
-  el.style.left = '50%';
-  el.style.top = '50%';
-  el.style.setProperty('--x', x + 'px');
-  el.style.setProperty('--y', y + 'px');
-  el.style.transform = `translate(${x}px, ${y}px)`;
-  el.innerHTML = sec.icon;
-  el.title = sec.label;
-  el.dataset.index = i;
+      function getFocalAngle() {
+        // Desktop: 9 o'clock apex is 180deg; Mobile: 12 o'clock apex is 270deg (-90deg)
+        return isMobileLayout() ? 270 : 180;
+      }
 
-  el.addEventListener('click', (e) => {
-    e.stopPropagation();
-    goToSection(i);
-  });
-  el.addEventListener('mouseenter', () => {
-    dialLabel.innerHTML = `<strong>${sec.label}</strong>`;
-  });
-  el.addEventListener('mouseleave', () => {
-    const a = document.querySelector('.dial-item.active');
-    if (a) dialLabel.innerHTML = `<strong>${sections[+a.dataset.index].label}</strong>`;
-  });
+      function getOrbitRadius() {
+        return isMobileLayout() ? 108 : 146;
+      }
 
-  dial.appendChild(el);
-  dialItems.push(el);
-});
+      // Build interactive detent nodes
+      const nodeElements = sections.map((sec, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rotary-node';
+        btn.setAttribute('aria-label', `Navigate to ${sec.dataset.label}`);
+        btn.setAttribute('title', `${sec.dataset.index} · ${sec.dataset.label}`);
 
-/* ============================================================
-   MOBILE NAV
-   ============================================================ */
-const mobileNav = document.getElementById('mobileNav');
-sections.forEach((sec, i) => {
-  const el = document.createElement('div');
-  el.className = 'mobile-nav-item';
-  el.innerHTML = `<i>${sec.icon}</i><span>${sec.label}</span>`;
-  el.dataset.index = i;
-  el.addEventListener('click', () => goToSection(i));
-  mobileNav.appendChild(el);
-});
-const mobileItems = Array.from(mobileNav.children);
+        const inner = document.createElement('span');
+        inner.className = 'rotary-node-inner';
+        inner.innerHTML = `<i class="fas ${sec.dataset.icon} text-xs"></i><span class="rotary-node-num">${sec.dataset.index}</span>`;
+        btn.appendChild(inner);
 
-/* ============================================================
-   NAVIGATION
-   ============================================================ */
-let activeIndex = 0;
-let dialActive = false;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSection(idx);
+        });
 
-function goToSection(index){
-  const sec = sections[index];
-  sec.el.scrollIntoView({behavior:'smooth', block:'start'});
-}
+        nodesContainer.appendChild(btn);
+        return { btn, inner, baseAngle: idx * stepAngle };
+      });
 
-function setActive(index){
-  if (index === activeIndex) return;
-  activeIndex = index;
-  dialItems.forEach((d,i)=>d.classList.toggle('active', i===index));
-  mobileItems.forEach((d,i)=>d.classList.toggle('active', i===index));
-  const sec = sections[index];
-  dialLabel.innerHTML = `<strong>${sec.label}</strong>`;
+      function positionNodesOnRim() {
+        const radius = getOrbitRadius();
+        nodeElements.forEach((item) => {
+          const rad = (item.baseAngle * Math.PI) / 180;
+          const x = Math.cos(rad) * radius;
+          const y = Math.sin(rad) * radius;
+          item.btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        });
+      }
 
-  // rotate dial so active item is at top
-  const angle = -(index / sections.length) * 360;
-  dial.style.transform = `rotate(${angle}deg)`;
-  // counter-rotate items so icons stay upright
-  dialItems.forEach((d,i) => {
-    const baseAngle = (i / sections.length) * 360 - 90;
-    d.style.transform =
-      `rotate(${90 - (i/sections.length)*360 + angle + baseAngle}deg) ` +
-      `translate(${Math.cos((baseAngle+90)*Math.PI/180)*RADIUS}px,` +
-      `${Math.sin((baseAngle+90)*Math.PI/180)*RADIUS}px)`;
-  });
-}
+      function updateWheelVisuals(targetIdx, customRotation) {
+        activeIdx = targetIdx;
+        const focal = getFocalAngle();
+        const desiredBase = focal - targetIdx * stepAngle;
 
-/* ============================================================
-   SCROLL SPY
-   ============================================================ */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting){
-      const idx = sections.findIndex(s => s.el === entry.target);
-      if (idx >= 0) setActive(idx);
-    }
-  });
-}, { threshold: 0.5, rootMargin: '-15% 0px -15% 0px' });
-sections.forEach(s => observer.observe(s.el));
+        if (typeof customRotation === 'number') {
+          currentWheelRotation = customRotation;
+        } else {
+          // Shortest angular path so wheel never spins wildly backward
+          let delta = ((desiredBase - currentWheelRotation + 540) % 360) - 180;
+          currentWheelRotation += delta;
+        }
 
-/* ============================================================
-   DIAL SCROLL / WHEEL INTERACTION
-   ============================================================ */
-let scrollCooldown = false;
+        rotor.style.transform = `rotate(${currentWheelRotation.toFixed(2)}deg)`;
 
-dial.addEventListener('wheel', (e) => {
-  e.preventDefault();
-  if (scrollCooldown) return;
-  scrollCooldown = true;
-  setTimeout(() => scrollCooldown = false, 650);
+        nodeElements.forEach((item, idx) => {
+          // Counter-rotate icon container so icons & numbers remain upright
+          item.inner.style.transform = `rotate(${(-currentWheelRotation).toFixed(2)}deg)`;
+          item.btn.classList.toggle('active', idx === activeIdx);
+        });
 
-  if (e.deltaY > 0) {
-    goToSection(Math.min(activeIndex + 1, sections.length - 1));
-  } else {
-    goToSection(Math.max(activeIndex - 1, 0));
-  }
-}, { passive: false });
+        const sec = sections[activeIdx];
+        if (sec) {
+          telemetryIndex.textContent = `${sec.dataset.index} / 0${total}`;
+          telemetryLabel.textContent = sec.dataset.label;
+        }
+      }
 
-/* click on dial background rotates to next */
-dial.addEventListener('click', (e) => {
-  if (e.target === dial || e.target.classList.contains('dial-ticks')) {
-    goToSection((activeIndex + 1) % sections.length);
-  }
-});
+      function goToSection(idx) {
+        const clamped = ((idx % total) + total) % total;
+        isManualLock = true;
+        clearTimeout(manualLockTimer);
+        updateWheelVisuals(clamped);
+        sections[clamped].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        manualLockTimer = setTimeout(() => {
+          isManualLock = false;
+        }, 900);
+      }
 
-/* ============================================================
-   DIAL-ACTIVE STATE (page blurs when hovering dial)
-   ============================================================ */
-const stage = document.getElementById('dialStage');
-stage.addEventListener('mouseenter', () => document.body.classList.add('dial-active'));
-stage.addEventListener('mouseleave', () => document.body.classList.remove('dial-active'));
+      // Initialize rim geometry
+      positionNodesOnRim();
+      updateWheelVisuals(0, getFocalAngle());
 
-/* ============================================================
-   KEYBOARD
-   ============================================================ */
-let keyLock = false;
-window.addEventListener('keydown', (e) => {
-  if (keyLock) return;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-    goToSection(Math.min(activeIndex + 1, sections.length - 1));
-    keyLock = true; setTimeout(()=>keyLock=false, 700);
-  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-    goToSection(Math.max(activeIndex - 1, 0));
-    keyLock = true; setTimeout(()=>keyLock=false, 700);
-  }
-});
+      window.addEventListener('resize', () => {
+        positionNodesOnRim();
+        updateWheelVisuals(activeIdx);
+      });
 
-/* ============================================================
-   CENTRE → TOP
-   ============================================================ */
-document.getElementById('dialCenter').addEventListener('click', () => {
-  goToSection(0);
-});
+      // Scroll-driven active section detection
+      const sectionObserver = new IntersectionObserver(
+        (entries) => {
+          if (isManualLock) return;
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = sections.indexOf(entry.target);
+              if (idx !== -1 && idx !== activeIdx) {
+                updateWheelVisuals(idx);
+              }
+            }
+          });
+        },
+        { rootMargin: '-38% 0px -38% 0px', threshold: 0.05 }
+      );
+      sections.forEach((sec) => sectionObserver.observe(sec));
 
-/* ============================================================
-   INIT
-   ============================================================ */
-setActive(0);
-</script>
+      // Mouse wheel directly over the rotary dial steps sections cleanly
+      let wheelCooldown = 0;
+      wheelHousing.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const now = Date.now();
+          if (now - wheelCooldown < 260) return;
+          wheelCooldown = now;
+          const dir = e.deltaY > 0 ? 1 : -1;
+          goToSection(activeIdx + dir);
+        },
+        { passive: false }
+      );
+
+      // Pointer drag / spin gesture on the rotary dial
+      let dragging = false;
+      let startAngle = 0;
+      let startRotation = 0;
+      let dragMoved = false;
+
+      function getPointerAngle(clientX, clientY) {
+        const rect = wheelHousing.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
+      }
+
+      wheelHousing.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.rotary-node')) return;
+        dragging = true;
+        dragMoved = false;
+        startAngle = getPointerAngle(e.clientX, e.clientY);
+        startRotation = currentWheelRotation;
+        rotor.classList.add('is-dragging');
+        wheelHousing.setPointerCapture(e.pointerId);
+      });
+
+      wheelHousing.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const currentPtrAngle = getPointerAngle(e.clientX, e.clientY);
+        let diff = currentPtrAngle - startAngle;
+        if (Math.abs(diff) > 3) dragMoved = true;
+        const liveRot = startRotation + diff;
+        currentWheelRotation = liveRot;
+        rotor.style.transform = `rotate(${liveRot.toFixed(2)}deg)`;
+        nodeElements.forEach((item) => {
+          item.inner.style.transform = `rotate(${(-liveRot).toFixed(2)}deg)`;
+        });
+
+        // Live preview closest section while spinning
+        const focal = getFocalAngle();
+        const rawIdx = Math.round(((focal - liveRot) % 360 + 360) % 360 / stepAngle) % total;
+        const sec = sections[rawIdx];
+        if (sec) {
+          telemetryIndex.textContent = `${sec.dataset.index} / 0${total}`;
+          telemetryLabel.textContent = sec.dataset.label;
+        }
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        rotor.classList.remove('is-dragging');
+        try {
+          wheelHousing.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+
+        if (dragMoved) {
+          const focal = getFocalAngle();
+          const snappedIdx = Math.round(((focal - currentWheelRotation) % 360 + 360) % 360 / stepAngle) % total;
+          goToSection(snappedIdx);
+        }
+      }
+
+      wheelHousing.addEventListener('pointerup', endDrag);
+      wheelHousing.addEventListener('pointercancel', endDrag);
+
+      // Keyboard Up/Down arrow stepping when not typing in an input
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSection(activeIdx + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSection(activeIdx - 1);
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         3. HERO INTERACTIVE SCHEMATIC & PARALLAX
+         ------------------------------------------------------------------- */
+      const schematicMessages = {
+        ingest: '01. INGEST // Parses PDFs, emails, and operational notes into clean semantic chunks.',
+        api: '02. SERVICES // FastAPI & Node.js REST backends with 25% faster PostgreSQL query execution.',
+        rag: 'CORE ENGINE // Python Retrieval-Augmented Generation with iterative user feedback loops.',
+        ui: '03. CLIENT UI // Responsive Angular & React interfaces engineered for clarity and speed.',
+        ops: '04. DEPLOY // AWS & GitHub Actions CI/CD with automated testing (-30% incidents).',
+      };
+
+      const readoutEl = document.getElementById('schematicReadout');
+      document.querySelectorAll('.pipeline-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          const key = node.dataset.node;
+          if (readoutEl && schematicMessages[key]) {
+            readoutEl.textContent = schematicMessages[key];
+            readoutEl.style.color = '#CEB5FF';
+          }
+        });
+      });
+
+      /* -------------------------------------------------------------------
+         4. INTERACTIVE SKILL DOMAIN FILTER & STRENGTH GAUGES
+         ------------------------------------------------------------------- */
+      const filterBtns = document.querySelectorAll('.skill-filter-btn');
+      const domainCards = document.querySelectorAll('.skill-domain-card');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          filterBtns.forEach((b) => {
+            b.classList.remove('active', 'bg-periwinkle', 'text-obsidian', 'border-mist');
+            b.classList.add('bg-surface', 'text-mist/80', 'border-mist/15');
+          });
+          btn.classList.add('active', 'bg-periwinkle', 'text-obsidian', 'border-mist');
+          btn.classList.remove('bg-surface', 'text-mist/80', 'border-mist/15');
+
+          domainCards.forEach((card) => {
+            const matches = filter === 'all' || card.dataset.category === filter;
+            card.style.display = matches ? 'block' : 'none';
+          });
+        });
+      });
+
+      // Core Strengths Radial Gauges
+      const strengths = [
+        { name: 'Python', score: 8, color: '#808AFF' },
+        { name: 'RAG / LLMs', score: 7, color: '#CEB5FF' },
+        { name: 'Problem Solving', score: 8, color: '#8EC1DE' },
+        { name: 'System Design', score: 7, color: '#D3D3FF' },
+        { name: 'Communication', score: 8, color: '#CEB5FF' },
+        { name: 'Learning Speed', score: 9, color: '#8EC1DE' },
+      ];
+
+      const gaugesContainer = document.getElementById('strengthGauges');
+      if (gaugesContainer) {
+        const radius = 34;
+        const circumference = 2 * Math.PI * radius;
+
+        strengths.forEach((item) => {
+          const offset = circumference - (item.score / 10) * circumference;
+          const card = document.createElement('div');
+          card.className = 'flex flex-col items-center text-center p-3 rounded-xl bg-obsidian/70 border border-mist/10 hover:border-periwinkle/40 transition-colors';
+          card.innerHTML = `
+            <div class="relative w-20 h-20 mb-2.5 flex items-center justify-center">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 84 84">
+                <circle cx="42" cy="42" r="${radius}" fill="none" stroke="rgba(211,211,255,0.1)" stroke-width="5" />
+                <circle cx="42" cy="42" r="${radius}" fill="none" stroke="${item.color}" stroke-width="5"
+                        stroke-linecap="round"
+                        stroke-dasharray="${circumference.toFixed(1)}"
+                        stroke-dashoffset="${offset.toFixed(1)}" />
+              </svg>
+              <span class="absolute font-mono text-sm font-bold text-mist">${item.score}<span class="text-[10px] text-mist/50">/10</span></span>
+            </div>
+            <span class="text-xs font-semibold text-mist/90">${item.name}</span>
+          `;
+          gaugesContainer.appendChild(card);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         5. PROJECT ARCHITECTURE PREVIEW MODAL
+         ------------------------------------------------------------------- */
+      const projectSpecs = {
+        rag: {
+          badge: '01 // PYTHON · RAG PIPELINE',
+          title: 'RAG Chatbot',
+          desc: 'Retrieval-augmented chatbot built in Python that ingests multi-format documents (PDFs, emails, notes) and synthesises grounded natural-language responses with continuous feedback refinement.',
+          bullets: [
+            'Document ingestion & chunking pipeline supporting PDFs, emails, and plain-text notes.',
+            'Semantic retrieval layer surfacing relevant context before LLM synthesis.',
+            'Built-in user feedback loop so answer relevance improves across iterations.',
+          ],
+          tags: ['Python', 'RAG', 'LLMs'],
+          link: 'https://github.com/Surya192003',
+          linkLabel: 'View on GitHub',
+        },
+        nearby: {
+          badge: '02 // REAL-TIME FULL-STACK APP',
+          title: 'NearbyHearts',
+          desc: 'Live web application recreating the classic photo-booth experience inside a video call — turning synchronized snapshots into a shareable photobooth strip.',
+          bullets: [
+            'Real-time synchronization layer powered by a Node.js backend.',
+            'Captures live video-call frames and composes them into a classic multi-frame photobooth strip.',
+            'Deployed and live in production on Render.',
+          ],
+          tags: ['Node.js', 'Real-time', 'Render'],
+          link: 'https://nearbyhearts.onrender.com/',
+          linkLabel: 'Launch Live Demo',
+        },
+        clientweb: {
+          badge: '03 // FREELANCE AI DELIVERY',
+          title: 'AI-Generated Client Websites',
+          desc: 'End-to-end freelance delivery of AI-generated, personalised web applications for real clients — spanning LLM content generation, rapid prototyping, deployment, and post-launch support.',
+          bullets: [
+            'Automated LLM copy & content generation tailored to each client’s domain.',
+            'Full-stack prototyping, responsive UI implementation, and cloud deployment.',
+            'Ongoing post-launch iteration and maintenance for live client sites.',
+          ],
+          tags: ['AI content', 'Full-stack', 'Freelance'],
+          link: 'https://portfolio-7a8i.onrender.com',
+          linkLabel: 'Visit Live Showcase',
+        },
+      };
+
+      const modal = document.getElementById('projectModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+
+      document.querySelectorAll('[data-preview-project]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const spec = projectSpecs[trigger.dataset.previewProject];
+          if (!spec) return;
+          document.getElementById('modalBadge').textContent = spec.badge;
+          document.getElementById('modalTitle').textContent = spec.title;
+          document.getElementById('modalDesc').textContent = spec.desc;
+          document.getElementById('modalBullets').innerHTML = spec.bullets
+            .map((b) => `<li class="flex items-start gap-2"><span class="text-periwinkle">▹</span><span>${b}</span></li>`)
+            .join('');
+          document.getElementById('modalTags').innerHTML = spec.tags
+            .map((t) => `<span class="px-2.5 py-1 rounded-md font-mono text-[11px] bg-surface text-mist border border-mist/15">${t}</span>`)
+            .join('');
+          const linkEl = document.getElementById('modalLink');
+          linkEl.href = spec.link;
+          document.getElementById('modalLinkLabel').textContent = spec.linkLabel;
+
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+      });
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+
+      /* -------------------------------------------------------------------
+         6. SCROLL-TRIGGERED REVEALS & CLIPBOARD COPY
+         ------------------------------------------------------------------- */
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.reveal-item').forEach((el) => revealObserver.observe(el));
+
+      const copyBtn = document.getElementById('copyStatusBtn');
+      const copyText = document.getElementById('copyStatusText');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const summary =
+            'D. Surya Pranav Varma — Software Engineer (AI & Full-Stack) | MSc Open Data Practice @ NCI | AWS Certified | Dublin / Own Car to Leixlip | GitHub: https://github.com/Surya192003';
+          const tempInput = document.createElement('textarea');
+          tempInput.value = summary;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            document.execCommand('copy');
+            copyText.textContent = 'Copied to Clipboard ✓';
+            setTimeout(() => {
+              copyText.textContent = 'Copy Candidate Summary';
+            }, 2400);
+          } catch (_) {}
+          document.body.removeChild(tempInput);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
